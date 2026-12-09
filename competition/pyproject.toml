@@ -1,0 +1,11 @@
+[project]
+name = "ai-act-gap"
+version = "0.1.0"
+description = "Halo competition: post-train gpt-oss-20b to write EU AI Act gap reports"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "huggingface-hub>=2.5.0",
+    "jsonschema>=4.26.0",
+    "rich>=15.0.0",
+]

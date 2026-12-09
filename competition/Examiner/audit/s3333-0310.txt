@@ -1,0 +1,66 @@
+# Dasin Insight Model Card
+
+## Model Details
+
+- Product: Dasin Insight, version 1.0.0
+- Provider: Kelgra SAS, 14 Rue des Alpes, 69002 Lyon, France
+- System type: supervised machine-learning anomaly detection and predictive control advisory system, trained on historical operational data
+- Base model: fine-tuned from a third-party model supplied under a commercial licence; Kelgra does not supply a general-purpose AI model
+- Deployer: Sori Group, a private company that operates a closed district heating network and does not provide public services
+- Release status: first release; no substantial modification has been made
+- Personal data: limited personal data appear in configuration records and shift logs
+- Output behaviour: outputs are operational advisories and proposed pump or valve adjustments for control-room staff; outputs do not feed decisions about individual people
+
+## Intended Use
+
+The instructions for use describe Dasin Insight as a safety component in the management and operation of a critical heating supply network. The system monitors pressure, flow, temperature, valve position and pump status to detect and predict loss-of-containment, over-pressure and cavitation events, and to recommend corrective operator actions. The deployer, Sori Group, controls the input data streams and configuration files that the system receives.
+
+## Factors and Deployment Context
+
+Dasin Insight expects 5-minute aggregated telemetry from pressure, flow, temperature, valve-position and pump-status sensors. It also ingests network topology files and alarm thresholds maintained by Sori Group. The operating context is a private high-temperature water distribution network serving residential and light industrial buildings. Sori Group is not a public service provider.
+
+## Metrics and Evaluation
+
+Evaluation thresholds were set in validation plan VP-1.3 before training began. The plan specified a missed critical event probability below 1e-4 per operating hour, a false alarm rate below 0.5 per 24-hour shift, precision of at least 0.88 and recall of at least 0.96 for the valve-stick and pressure-surge event classes.
+
+Development testing used an 80/10/10 split of the training dataset, followed by held-out replay of eleven months of historical telemetry. The evaluation suite also included a high-fidelity hydronic simulator with 212 seeded fault scenarios. Kelgra performed no real-world testing before market launch.
+
+## Data
+
+Training data were acquired from the Sori Group SCADA historian covering 2019 to 2023. Collection included time synchronisation of sensor streams and removal of duplicate records. Labelling was performed by two qualified engineers, with a third engineer resolving disagreements. Data were stored in an encrypted object store located in Lyon. Filtering removed out-of-range values, stuck sensor readings and incomplete telemetry windows. Aggregation produced 5-minute mean values for pressure, flow and temperature. Training datasets are retained for 36 months; evaluation datasets for 24 months.
+
+The system processes limited personal data, including site identifiers and maintenance contact records in shift logs. No special categories of personal data are used for bias evaluation or other test work.
+
+## Risk Management and Human Oversight
+
+The risk management system is documented in risk register RR-2024-03. It assigns named owners to hazards, records risk estimates and mitigation verification results, and is reviewed quarterly. The register includes scenarios covering possible harm to persons under 18 and other vulnerable groups, such as residents of multi-occupancy buildings, schools or care facilities connected to the network. Loss-of-heating and pressure-surge events are evaluated with those groups in mind.
+
+Human oversight is built into the operational workflow. Dasin Insight displays advisories in the Sori Group control room. Any automatic valve or pump command proposed by the system uses two-person confirmation by control-room operators. A 90-second confirmation window is configured before a command can be executed. A shift supervisor can override or cancel any proposed command. All interactions are written to an audit log for later review.
+
+## Quality Management System
+
+Technical specifications and standards applied by Kelgra include IEC 61511 for the functional safety lifecycle and ISO/IEC 42001 for AI-specific management controls. Where harmonised standards do not fully address verification of learned models for process safety, Kelgra uses internal specification KEL-QMS-07, “Verification of learned models for process safety,” together with hydraulic modelling guideline KEL-ENG-114.
+
+Data management procedures in the quality system describe acquisition from the SCADA historian, collection with time synchronisation, labelling by qualified engineers, storage in encrypted form, filtering of invalid records, aggregation to 5-minute means and retention schedules as stated above.
+
+The quality system also contains procedures for reporting serious incidents to market surveillance authorities. An initial notification is made within 24 hours of a confirmed serious incident. A detailed report follows within 72 hours. Investigation closure is planned within 10 working days unless the incident review board extends the timeline.
+
+## Conformity and Registration
+
+For this safety component in critical infrastructure, conformity assessment is performed by Kelgra SAS itself through internal control. No notified body took part. Kelgra SAS handles the EU database registration for Dasin Insight itself.
+
+The EU declaration of conformity identifies Kelgra SAS, 14 Rue des Alpes, 69002 Lyon, France, as the provider. No authorised representative is appointed.
+
+## Release Forms and Technical Documentation
+
+The technical documentation lists every release form of Dasin Insight:
+
+- a container image deployed on the edge gateway embedded in the Sori Group control cabinet
+- an offline installer package for on-premises control-room servers
+- a REST API for integration with the control-room dashboard application
+
+All three forms carry version pinning and checksum manifests.
+
+## Caveats and Recommendations
+
+This is the first release of Dasin Insight. Pre-release evaluation used historical data and simulation only; no real-world testing was performed before launch. Sori Group is advised to run the system in shadow mode for 30 days before enabling confirmation prompts. Dasin Insight should not be used for decisions about individual people.

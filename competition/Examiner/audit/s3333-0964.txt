@@ -1,0 +1,67 @@
+VENDOR DUE DILIGENCE QUESTIONNAIRE
+
+Respondent: Mira SAS  
+Product: Figra AI  
+Date: 3 June 2025  
+Prepared by: Claire Dubois, Head of Regulatory Affairs, Mira SAS
+
+1. Product and intended use
+
+Figra AI is a remote biometric identification system supplied by Mira SAS, 18 avenue de la Garonne, 33000 Bordeaux, France. It performs one-to-many identification of natural persons from live camera feeds. It is not designed for biometric verification whose sole purpose is to confirm that a specific person is who he or she claims to be. Outputs from Figra AI are used by the deployer in decisions about individual people, such as whether to allow access to a controlled area or escalate an alert for review.
+
+The deployer is Norhal Services AS, a private company that does not provide public services. Norhal Services controls the input data fed to the system. The deployer uses Figra AI for live identification only and never on recorded footage.
+
+2. Conformity assessment
+
+The first version of Figra AI has not been substantially modified. Conformity was assessed by a notified body, CertEuro AB, notified body number 2461, through third-party assessment. Mira SAS did not perform any real-world testing before market launch.
+
+For the restricted part of harmonised standard EN 301 764-2, clauses 5.3.1 through 5.3.9 concerning performance under partial occlusion, CertEuro AB conducted an assessment on 14 March 2025 using a fixed protocol with 12,000 synthetic probe images. The restricted clauses were assessed in a laboratory environment only, without live public trials. CertEuro AB issued conformity assessment report CE-FIGRA-2024-11.
+
+3. Non-public registration for migration or border-control use
+
+For the secure non-public registration applicable to the migration or border-control use of Figra AI, the deployer entry contains the following details:
+
+- Deployer name and address: Norhal Services AS, Kabelgata 41, 0580 Oslo, Norway
+- Deployer contact details: Ingrid Solberg, integration manager, +47 22 31 45 60, is@norhal.no
+- Submitting party on behalf of the deployer: Regula Compliance SARL, 14 rue de Berne, 75008 Paris, France, contact Amélie Roche, ar@regula.eu
+- URL of the provider’s public database entry for the system: https://eudatabase.europa.eu/ai/systems/figra-ai-mira-8842
+
+4. Application for assessment of technical documentation
+
+Mira SAS filed an application for assessment of the technical documentation with CertEuro AB. The application letter states the provider’s name and address: Mira SAS, 18 avenue de la Garonne, 33000 Bordeaux, France.
+
+The application includes a written declaration signed by Claire Dubois, Head of Regulatory Affairs, confirming that the technical documentation has not been filed with any other notified body. The application package contains the technical documentation of the system, including the system description, architecture of the rule-based matching engine, data-flow diagrams, security and privacy controls, and the operator verification interface.
+
+5. EU database registration
+
+Dorra Conseil SARL, a consultancy, submitted the EU database registration on behalf of Mira SAS. The public high-risk system entry lists the trade name Figra AI and the unique reference FIGRA-AI-2025-001-MIRASAS. This reference is engraved on the appliance label and included in the configuration manifest so that the system can be identified and traced through updates and deployment records.
+
+6. General-purpose model documentation kept for the EU AI Office
+
+Mira SAS also developed and supplies the general-purpose AI model on which Figra AI is built. The model documentation kept for the EU AI Office contains the following information:
+
+- Tasks: live biometric feature encoding and similarity scoring for remote biometric identification. The model may be built into access-control kiosks, watchlist screening terminals, and perimeter monitoring platforms that operate on live camera streams.
+- Acceptable use policies: use is prohibited on recorded footage, unsupervised decisions about individuals, one-to-one verification, and use by public authorities without a separate written agreement. Each output that affects a person must be reviewed by a human operator before action is taken.
+- Release date and distribution: model version 1.0 was released on 2 February 2025. It is distributed as a Docker container through Mira SAS’s private registry and as an SFTP package to licensed integrators. There is no public download.
+- Architecture and number of parameters: the model is a deterministic, rule-based engine with a two-stage design consisting of a geometry normaliser followed by a descriptor matcher. It has 18,420 human-editable configuration parameters stored in YAML files. No neural network or trained weights are used.
+- Licence: the model is made available under Mira Model License 1.4, a proprietary, non-transferable licence with annual renewal, no sublicensing and no modification rights.
+
+7. Deployer controls and data processing
+
+Figra AI processes personal data from live camera images. Norhal Services controls the input data fed to the system and decides which feeds are active. Mira SAS does not receive live biometric data as part of normal operation. No special categories of personal data are processed for bias work. Figra AI is a rule-based system; no model is trained on data.
+
+8. Data preparation documentation
+
+Mira SAS does not maintain documented data-preparation steps for annotation, labelling, cleaning, updating, enrichment or aggregation. There is no annotation schema, no labelling tool log, no cleaning script, no enrichment pipeline and no aggregation runbook. The only record is a Git history of edits to the rule library under `rules/`, with commit messages such as “tune nose-bridge weights” and “adjust yaw tolerance.” A third party cannot reconstruct how live input is normalised before matching from any data-preparation document because no such document exists.
+
+9. Human oversight and interpretation of outputs
+
+The technical documentation includes Section 9.1 “Operator verification.” It states that a security officer must confirm any match score above 0.80 before an alert is sent to a decision maker. The operator dashboard shows a colour-coded score bar and the reference image.
+
+However, there is no assessment of whether one reviewer per shift is adequate, no procedure for borderline scores between 0.75 and 0.80, no guidance on alert fatigue, no list of technical measures that help deployers interpret outputs, and no explanation of which facial landmarks contributed to the score. Section 9.1 is a single paragraph; it does not assess human oversight measures or provide concrete interpretation aids beyond the score bar.
+
+10. Model input and output modalities and formats
+
+The model documentation kept for the EU AI Office states that the model “receives camera frames and returns match reports.” It does not identify the input modality as image or video, does not list accepted formats such as H.264, MJPEG, PNG, YUV or raw, and does not state resolution, frame rate, colour space or bit depth.
+
+It also does not define the output schema. The API reference mentions JSON but does not specify field names, units, allowed values or error codes. Integrators must rely on separate, informal guidance from Mira SAS support to determine compatibility.

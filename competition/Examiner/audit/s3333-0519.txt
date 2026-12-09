@@ -1,0 +1,61 @@
+Deployment Plan: GrajunRank in the Regional Authority of Nymi
+
+Prepared by: Office of Integrity Screening, Regional Authority of Nymi  
+Date: 14 April 2026  
+Version: 1.0
+
+Purpose and scope
+
+This plan describes how the Regional Authority of Nymi, a public authority and body governed by public law, will deploy GrajunRank, a high-risk AI system supplied by Kaber S.p.A. GrajunRank is intended to be used by or on behalf of competent public authorities as a polygraph or similar tool. The Authority will use its outputs in decisions about individual people. This is the first version of GrajunRank, and Kaber states that it has not been substantially modified since market release.
+
+System profile and deployment setting
+
+GrajunRank is a machine-learning system trained on data. It processes no personal data. The Authority controls the input data fed to the system by preparing structured, non-personal assessment feature values in a controlled interview setting before they are sent to the deployed inference service. Kaber performed the conformity assessment itself through its internal control team; no notified body was involved in that assessment. Kaber also developed and supplies the general-purpose AI model on which GrajunRank is built, and that model has been designated as having systemic risk. Kaber carried out no real-world testing before placing GrajunRank on the market.
+
+Data and model basis
+
+Kaber’s model documentation states that the underlying model was developed using separate training, validation and test datasets drawn from 84,200 curated assessment sessions. The split is 75 percent training, 12.5 percent validation and 12.5 percent test. The quality criteria include completeness checks on all feature channels, removal of sessions with missing calibration markers, and agreement between two independent session annotators before a record enters the dataset. Only records that pass these criteria are used.
+
+Provider post-market monitoring logs
+
+Kaber maintains a central post-market monitoring record called the Kaber Sentinel Log. The Sentinel Log stores runtime error codes, daily score distributions grouped by deployer site, session length indicators, and confidence band summaries. It contains no personal data. Kaber reviews the Sentinel Log weekly through its Product Surveillance Desk. This log is the provider’s primary tool for detecting performance drift and unusual output patterns after deployment.
+
+Instructions for use: risk circumstances and foreseeable misuse
+
+Kaber’s instructions for use include a dedicated section on known or foreseeable circumstances that could put health, safety or fundamental rights at risk in intended use or foreseeable misuse. Examples listed by Kaber include using GrajunRank in rooms with unstable power or poor acoustic conditions, assessing a person who is fatigued, under the influence of medication or in acute emotional distress, treating the output as the sole basis for an adverse decision, and attempting to manipulate the system by replaying previously captured feature streams. The instructions state that foreseeable misuse includes using the system outside the public-authority assessment context and applying it to employment, asylum or insurance decisions without additional safeguards.
+
+Information for downstream providers
+
+Kaber supplies a Model Capability Note with GrajunRank. The note describes the model’s performance range, its expected failure modes, the population groups and assessment conditions under which its reliability is lower, and the legal duties that downstream providers need to meet when integrating the model into high-risk systems. It also states the confidence levels at which kaber recommends additional human review. This information is intended to let downstream providers understand the model’s capabilities and limitations and address their own legal obligations.
+
+Human oversight and interpretation measures in the technical documentation
+
+Kaber’s technical documentation contains an assessment of human oversight measures and technical measures that help deployers interpret the outputs. It prescribes a two-person review rule for any output in the mid-confidence band, colour-coded output bands on the operator screen, and an override mechanism that records the reason for any human reversal. The documentation also describes technical interpretation aids, including a salience map that shows which feature groups most influenced a given output, and a local calibration score that indicates whether the current session resembles the model’s validation distribution.
+
+Lifecycle changes in the technical documentation
+
+Kaber’s technical documentation includes a change history covering the system’s development lifecycle up to release. Relevant changes listed include an early prototype trained on 51,000 sessions, a later expansion of the training partition, a change in the confidence threshold from 0.74 to 0.69 after a validation review, and the removal of one unstable feature group in release candidate 0.9. No substantial modification is recorded after the first market version, which matches the provider’s statement that GrajunRank has not been substantially modified.
+
+EU database registration
+
+Kaber handles the EU database registration for GrajunRank itself. The registration describes the intended purpose of the high-risk system as supporting credibility assessment and similar tools used by public authorities in individual decision-making. It lists the components as a feature preprocessing module, an inference engine and a decision-support display. The functions it supports include continuous scoring, confidence indication and narrative flagging of sessions that fall outside expected distribution bounds.
+
+Model documentation kept for the EU AI Office
+
+Kaber keeps model documentation for the EU AI Office. That documentation includes acceptable use policies for the underlying model. The policies prohibit use of the model for unsupervised decisions about individuals, for insurance pricing, for mental-health diagnosis, and for applications involving minors without separate safeguards. The documentation also describes the model’s architecture and number of parameters: it is a transformer-based sequence-processing network with 2.3 billion parameters arranged in 28 layers.
+
+Observed limitations in provider documentation
+
+The Authority notes several limitations in the documentation supplied by Kaber.
+
+First, Kaber’s Sentinel Log captures runtime errors and output score bands, but it does not capture situations where the system may pose a risk or where a substantial modification occurs. Model version changes, deployment configuration changes and risk-triggering incident categories are absent from the log. The current log therefore gives only a partial view of emerging risk.
+
+Second, Kaber has circulated a draft certificate, but it has not drawn up a final EU declaration of conformity for GrajunRank. The deployment agreement between the Authority and Kaber also does not include a commitment to keep that declaration for ten years. The Authority cannot yet confirm that a final declaration exists or that it will remain accessible over the retention period.
+
+Third, Kaber’s technical documentation for the model is a dated package frozen at version 1.0. It includes training, validation and test results from internal evaluation, but there is no procedure to update the documentation with later evaluation results or post-market findings. Kaber has not committed to keeping an up-to-date version ready for the EU AI Office or national authorities on request.
+
+Fourth, the model documentation kept for the EU AI Office does not record the model’s release date, and it does not record how the model is distributed. A reader of the documentation cannot establish when the model was placed on the market or through which channel it reaches deployers.
+
+Deployment decision and review schedule
+
+The Regional Authority of Nymi will proceed with a restricted pilot deployment of GrajunRank for 90 days, using only archived, non-personal assessment sessions for initial calibration and staff training. No live individual decisions will be based on GrajunRank outputs during that period. The Authority will re-examine this plan at the end of the pilot and before any live use.

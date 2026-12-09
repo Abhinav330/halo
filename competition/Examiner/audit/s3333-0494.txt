@@ -1,0 +1,69 @@
+Morta Assist – Customer FAQ  
+Prepared by Fidex Ltd for the National Agency of Losin  
+
+**What is Morta Assist and who is responsible for it?**  
+Morta Assist is a machine-learning system developed and supplied by Fidex Ltd. It is trained on data and is intended to assist a judicial authority, or someone acting on its behalf, in researching and interpreting facts and the law, and in applying the law to a specific set of facts. The same type of assistance is also intended for similar use in alternative dispute resolution. The deployer of Morta Assist is the National Agency of Losin, a public authority and a body governed by public law. Outputs from the system are used in decisions about individual people.  
+
+This is the first version of Morta Assist and it has not been substantially modified. Fidex carried out the conformity assessment internally; no external notified body was involved. Fidex also developed and supplies the general-purpose AI model on which Morta Assist is built. The system processes personal data. No special categories of personal data are processed for bias-related work. The deployer controls the input data fed to the system. A consultancy, Regulus Compliance Partners, submits the EU database registration on Fidex’s behalf.
+
+**What training and information do deployers receive?**  
+Fidex provides role-based onboarding materials. Legal staff at the National Agency of Losin, who generally have legal education but limited machine-learning background, receive a three-day classroom introduction covering the system’s intended context, its output limitations, and worked examples from real case files. A separate six-hour e-learning module addresses practical use of the query interface and log review. Technical administrators receive a two-day session focused on API configuration, data input formats, and incident reporting. All materials are updated with each software release, and annual recertification is required before a person may use the system on live cases.
+
+**Where does the data come from?**  
+The training data come from public court registers in three EU member states, legal textbooks, anonymised tribunal decisions, and statutory databases. Personal data contained in the training corpus were originally collected by the relevant public bodies for the administration of justice and case management. Fidex did not collect new personal data for training purposes. At runtime, the National Agency of Losin controls exactly what case-specific data are entered into the system.
+
+**What data-preparation steps are documented?**  
+Fidex’s Data Registry records the following steps:  
+- Annotation and labelling: 18 legally trained annotators used the LexAnnotate tool v5.1 to label legal issue categories, procedural posture, and irrelevant boilerplate sections.  
+- Cleaning: duplicate judgments were removed, dates normalised, and attorney names stripped.  
+- Updating: the corpus is refreshed quarterly from the original source feeds.  
+- Enrichment: cross-references to statutes and citation graphs were added automatically.  
+- Aggregation: cases were pooled by procedural type and court level.  
+Each step is logged with a version number, operator name, and timestamp.
+
+**Was the dataset assessed for availability, size and suitability?**  
+Yes. An assessment by DataPro Review, dated 4 February 2025, concluded that the available datasets were sufficient for the intended use. The final corpus contains 4.2 million records, with 99.2% completeness for fields needed by the system. The assessment gave the dataset a suitability score of 87 out of 100 on Fidex’s internal data-quality index, covering civil, administrative, and criminal procedural matters.
+
+**How was the data examined for biases?**  
+Fidex’s Fairness Team performed an examination using statistical parity checks on variables that are not special categories of personal data: jurisdiction, procedural role, represented language, court level, and case type. The examination could not include variables such as ethnicity, religion, health, or sexual orientation because no special category personal data are processed for bias work. Because the deployer controls input data and prior outputs could later reappear as new inputs, the examination also included a drift check on repeated use of prior outputs; the current deployment does not automatically ingest previous outputs as new training data.
+
+**What do the instructions for use say about accuracy, robustness and cybersecurity?**  
+The instructions state the following tested values on the held-out test set: balanced accuracy 0.84, macro F1 0.79, and precision for statutory citation extraction 0.93. Robustness testing showed that F1 remains within ±4 percentage points under synonym substitution and legal paraphrase perturbations. Cybersecurity was tested against OWASP ASVS Level 2 and NIST SP 800-53 moderate baseline controls. The instructions list known circumstances that can lower these figures: novel legal terminology, incomplete fact summaries over 8,000 tokens, and mixed-language inputs.
+
+**What log mechanisms are built into the system?**  
+The instructions describe the Morta Log Console. It automatically captures query ID, timestamp, user role, input hash, output version, and latency. The deployer can store logs as encrypted JSON or forward them to a Syslog server. Retention is configurable from 1 to 36 months. The console includes a dashboard that lets authorised users filter logs by case type, confidence flag, or time period, and export filtered sets for audit.
+
+**What oversight measures does the provider specify before release?**  
+Before the system may be used on live cases, Fidex specifies that the National Agency of Losin must put in place mandatory two-person review for any output recommending deprivation of liberty, a 48-hour cool-off before final acceptance of a system-generated draft, and a monthly random-sample audit by an independent legal reviewer who did not work on the original case.
+
+**What technical specifications and standards are applied in the quality management system?**  
+Fidex’s quality management system applies ISO/IEC 42001 for AI management, ISO/IEC 27001 for information security, and ISO 9001 for general quality. Where harmonised standards are not applied in full for explainability, Fidex uses an internal benchmark called Lexplainability v2 with a documented equivalence rationale reviewed by an internal standards panel. Technical specifications include an inference latency target below 2 seconds and a system availability target of 99.5%.
+
+**How does the deployer assign oversight to people?**  
+The National Agency of Losin created a Judicial AI Oversight Unit with 12 trained legal analysts and two team leaders. All members have completed Fidex certification and receive at least 20 hours of additional training per year. The unit has authority to reject any output, pause system use on a case, and escalate concerns to agency leadership. Supporting budget and administrative staff are assigned to the unit.
+
+**What happened during real-world testing and what was reported to the market surveillance authority?**  
+Fidex ran real-world testing before market launch without deployers and outside a regulatory sandbox. On 14 March 2025, Fidex suspended the pilot for six days because of a server misconfiguration and informed the national market surveillance authority the same day. On 29 May 2025, Fidex submitted the final outcomes report, which included error rates, operational incidents, and the corrective actions taken. There was no termination of the testing.
+
+**What software and firmware versions appear in the technical documentation, and how are updates handled?**  
+The technical documentation lists the relevant components and their versions: the embedded model Morta-LM 1.4, the rule engine LexRule 3.2, and the on-premises deployment image 2.1.0. Security patches are applied automatically after Fidex completes a regression test. Feature updates require a new Fidex validation run and a new conformity assessment if the change is substantial.
+
+**Is there an authorised representative in the EU database registration?**  
+No authorised representative is listed in the EU database entry. Regulus Compliance Partners submits the registration under a power of attorney. Their registered address is 14 Keizersgracht, Amsterdam, and their contact is reg@regulus.example, +31 20 555 0192.
+
+**What does the model documentation kept for the EU AI Office say about integration?**  
+The model documentation includes the Morta Integration Guide v1.3. It specifies Python 3.11, PyTorch 2.2, 64 GB of RAM, and the Docker container image morta-lm-1.4.tar. It provides a full API specification, model weights, and sample code for retrieval-augmented generation. Infrastructure recommendations are 4× NVIDIA H100 or equivalent for fine-tuning and a single L4 for inference.
+
+**What energy consumption is documented for the model?**  
+The model documentation states that training consumed 1,840 MWh, measured on an H100 cluster over 62 days. The average inference consumption is estimated at 0.003 kWh per query, based on a 30-day measurement period. The documentation includes the measurement methodology and hardware configuration used.
+
+**What are some limitations or areas that are not fully addressed?**  
+Fidex’s design includes a mandatory structured input form, a 4,096-token output cap, and a block on citations older than 1960 unless manually overridden. However, the development record does not show any attempt to reduce risks from incomplete fact patterns, and the system can produce confident-sounding summaries from sparse inputs without explicitly flagging them.  
+
+The technical dossier records a 70/15/15 split for training, validation, and test data, with a time boundary at 31 December 2023. But it omits the random seed, the rationale for excluding small jurisdictions, and the exact deduplication criteria applied before splitting, so the split cannot be independently reproduced.  
+
+Fidex provides a ten-minute video and a one-page leaflet on automation bias during onboarding, and quarterly newsletters repeat the warning. However, there is no requirement to confirm understanding, no periodic in-work reminder, and no record of which overseers actually viewed the materials. The National Agency of Losin has not added its own check beyond the initial training.  
+
+The technical documentation states that the system exposes a REST API and can accept uploads from document scanners, but it does not describe the actual connection to the agency’s case management system NemDoc, nor any interaction with the external legal research tool LexisMine. Only the API endpoints are listed, without a sequence diagram or failure modes.  
+
+The technical documentation includes a single screenshot of the query screen showing three fields and a submit button. It omits the output panel, the error and warning message design, the citation expansion pop-up, and keyboard shortcuts. A deployer reading the technical documentation alone would not know what the full workflow looks like.

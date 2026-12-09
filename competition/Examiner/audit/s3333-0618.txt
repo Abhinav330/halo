@@ -1,0 +1,40 @@
+IxberScan Customer FAQ
+
+This FAQ explains how IxberScan is used by the City of Berdex and how Dahal Oy manages the system.
+
+IxberScan is an AI system supplied by Dahal Oy. It evaluates and classifies emergency calls and helps establish priority when dispatching emergency first response services, including police, fire and medical aid, and emergency healthcare patient triage. The City of Berdex, a public authority, uses its outputs in decisions about individual people. IxberScan processes personal data. It is a machine-learning system trained on data. The model behind it is licensed from a third party; Dahal Oy does not supply a general-purpose AI model. The deployer, the City of Berdex, controls the input data fed to the system.
+
+Q: How was the current version assessed?
+A: Dahal Oy carries out its own internal conformity assessment. No external conformity-assessment body is involved. The current version is a substantial modification of an earlier version that had already passed a conformity assessment, and Dahal Oy assessed the modification internally before making it available. Dahal Oy also handles the EU database registration itself. Before market launch, Dahal Oy did not conduct real-world testing.
+
+Q: What choices were recorded for the training, validation and test data?
+A: The Data Engineering team, led by M. Oja, records these choices in the Model Data Design Log v2.4. This includes a 70/15/15 split for training, validation and test data, call duration limits, language filters, and rules for excluding incomplete records. The design log also records the criteria used to keep each data set stable across model versions.
+
+Q: How is data prepared?
+A: The Data Preparation Runbook v3.1 documents the steps. They include annotation of call urgency, labelling of dispatch categories, cleaning of duplicate or incomplete entries, monthly updating with new call records, enrichment with time-of-day and service-type features, and aggregation into four-hour windows for triage training.
+
+Q: What assumptions are written down about the data?
+A: The Assumptions Register v1.8 states that the data are meant to measure how spoken call information relates to dispatch priority and service type. It also records the assumption that call descriptors remain a stable enough proxy for urgency across different districts and times of day, and that validation and test distributions reflect the intended use.
+
+Q: Is the available data sufficient?
+A: The Data Suitability Review of November 2025 concluded that the needed data sets are available, large enough and suitable. The training set contains about 1.2 million call records, with around 260,000 records in validation and another 260,000 in test. The review found gaps in rare incident types and calls in some minority languages. These gaps are addressed through targeted synthetic variation of existing records and a scheduled re-review in Q3 2026.
+
+Q: How does Dahal Oy examine data for bias?
+A: The Bias Review Board uses the Fairness Audit Toolkit 4.2 to examine the data for biases that could harm health and safety, fundamental rights, or lead to unlawful discrimination. The examination includes subgroup analysis by age, language and service area, and specifically checks feedback loops where outputs feed back into future inputs. Dahal Oy does not process special categories of personal data for this bias work.
+
+Q: What happens when bias is found?
+A: Detected biases are logged in the Bias Mitigation Register. For example, an earlier review found dispatch priority differences between certain districts. Dahal Oy reduced this by reweighting training examples, adding fairness constraints during model tuning, and adjusting decision thresholds for affected subgroups. Each step is documented and reviewed before the next version.
+
+Q: What does the Instructions for Use include?
+A: The Instructions for Use v5.0 includes specifications for input data, such as the minimum call metadata fields, audio quality thresholds, and mandatory caller-answer fields. It also contains a Data Appendix with details of the training, validation and test data sets, including their sizes, date ranges and label distributions.
+
+Q: How is human oversight designed?
+A: Berdex operators use a two-person review workflow. The control console shows a confidence score, the top contributing call features, and a small set of recent similar calls. Operators can override the suggested priority or request human triage at any point. A shift supervisor dashboard provides alert thresholds and an audit log.
+
+Q: How does the City of Berdex make sure the system is used as the instructions say?
+A: Dahal Oy and the City of Berdex use technical and organisational measures. These include role-based access controls, version pinning, input-format checks, mandatory operator training, operational monitoring, and regular drills. Only trained Berdex staff can access the live system, and all use is logged.
+
+Q: What cybersecurity measures are documented?
+A: The technical documentation lists the cybersecurity measures for IxberScan. They include encrypted data at rest and in transit, network segmentation, multi-factor authentication, continuous vulnerability scanning, patch management, an intrusion detection system, and a security incident response plan. Dahal Oy also documents a penetration test carried out in a staging environment.
+
+For further questions, contact Dahal Oy support or the City of Berdex emergency services digital team.

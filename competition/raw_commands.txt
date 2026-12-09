@@ -1,0 +1,26 @@
+oss 20b
+python Examiner/run_eval.py --name gpt-oss-20b --base_url https://openrouter.ai/api/v1 --model openai/gpt-oss-20b --api_key_env OPENROUTER_API_KEY --judge --control
+
+deepseek
+python Examiner/run_eval.py --name deepseek-V41-Flash-1017 --base_url https://api.tokenfactory.nebius.com/v1 --model deepseek-ai/DeepSeek-V4.1-Flash-1017 --api_key_env NEBIUS_API_KEY --judge --control
+
+Qwen 3.8
+python Examiner/run_eval.py --name qwen3.8-27b --base_url https://api.tokenfactory.nebius.com/v1 --model Qwen/Qwen3.8-27B --api_key_env NEBIUS_API_KEY --judge --control
+
+nemotorn
+python Examiner/run_eval.py --name nemotron-3.5-lightning --base_url https://api.tokenfactory.nebius.com/v1 --model nvidia/Nemotron-3_5-Lightning --api_key_env NEBIUS_API_KEY --judge --control
+
+
+python Examiner/run_eval.py --name deepseek-V41-Flash-1017-eval --cases Datasets/Dataset_B/data/eval.jsonl --base_url https://api.tokenfactory.nebius.com/v1 --model deepseek-ai/DeepSeek-V4.1-Flash-1017 --api_key_env NEBIUS_API_KEY --reasoning_effort low --max_tokens 16000 --judge
+
+
+Dataset C:
+python Examiner/run_eval.py --name dsC-train-1 --cases Datasets/Dataset_B/data/train.jsonl --base_url https://api.tokenfactory.nebius.com/v1 --model deepseek-ai/DeepSeek-V4.1-Flash-1017 --api_key_env NEBIUS_API_KEY
+
+python Examiner/run_eval.py --name dsC-train-2 --cases Datasets/Dataset_B/data/train.jsonl --base_url https://api.tokenfactory.nebius.com/v1 --model deepseek-ai/DeepSeek-V4.1-Flash-1017 --api_key_env NEBIUS_API_KEY
+
+python Examiner/run_eval.py --name dsC-train-3 --cases Datasets/Dataset_B/data/train.jsonl --base_url https://api.tokenfactory.nebius.com/v1 --model deepseek-ai/DeepSeek-V4.1-Flash-1017 --api_key_env NEBIUS_API_KEY
+
+--clear test run:
+
+py Examiner/run_eval.py --name dsC-c63-train --cases Datasets/Dataset_B/data/train.jsonl --base_url https://api.tokenfactory.nebius.com/v1 --model deepseek-ai/DeepSeek-V4.1-Flash-1017 --api_key_env NEBIUS_API_KEY --teacher_prompt clear63 --max_tokens 32000 --limit 100

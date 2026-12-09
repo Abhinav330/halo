@@ -1,0 +1,14 @@
+{
+ "judge_model": null,
+ "judge_prompt": "5707427e5186",
+ "examiner_version": "10cd5f40daa2",
+ "reports": 0,
+ "findings": 0,
+ "pass_rate": null,
+ "pass_rate_ci95": null,
+ "right_for_right_reason": 0.0,
+ "per_status": {},
+ "by_kind": {},
+ "control_fail_rate": null,
+ "errors": []
+}

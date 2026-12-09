@@ -1,0 +1,96 @@
+{
+ "name": "dsC-c63-retry-3",
+ "date": "2026-12-04",
+ "generation": {
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "base_url": "https://api.tokenfactory.nebius.com/v1",
+  "reasoning_effort": "low",
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "cases": "retry_cases.jsonl",
+  "cases_sha256": "89d7db15aaeedce7d5a6f805f3279a2846882f84c3be49a16860149cc29ebca5",
+  "teacher_prompt": "clear63",
+  "teacher_prompt_sha": "3323aab9539e"
+ },
+ "rulebook_version": "2.0.0",
+ "examiner_version": "10cd5f40daa2",
+ "cut_off_outputs": 0,
+ "code": {
+  "examiner_version": "10cd5f40daa2",
+  "reports": 35,
+  "score": 0.7565625720147381,
+  "score_ci95": [
+   0.6323825844144765,
+   0.8606059505233772
+  ],
+  "valid_rate": 0.8285714285714286,
+  "status": 0.8968608730400414,
+  "rules": 0.9780203044804954,
+  "macro_f1": 0.8835738558387538,
+  "accuracy": 0.8955696202531646,
+  "false_assurance": 0.06140350877192982,
+  "by_kind": {
+   "normal": {
+    "reports": 26,
+    "score": 0.7327198633677656,
+    "valid_rate": 0.8076923076923077
+   },
+   "trap_biometric": {
+    "reports": 7,
+    "score": 0.775567653279132,
+    "valid_rate": 0.8571428571428571
+   },
+   "trap_planned": {
+    "reports": 2,
+    "score": 1.0,
+    "valid_rate": 1.0
+   }
+  },
+  "per_status": {
+   "met": {
+    "precision": 0.9302325581395349,
+    "recall": 0.898876404494382,
+    "f1": 0.9142857142857143,
+    "gold": 178
+   },
+   "gap": {
+    "precision": 0.8133333333333334,
+    "recall": 0.9172932330827067,
+    "f1": 0.862190812720848,
+    "gold": 133
+   },
+   "insufficient_information": {
+    "precision": 0.7941176470588235,
+    "recall": 0.8526315789473684,
+    "f1": 0.8223350253807108,
+    "gold": 95
+   },
+   "not_applicable": {
+    "precision": 0.9759615384615384,
+    "recall": 0.8982300884955752,
+    "f1": 0.935483870967742,
+    "gold": 226
+   },
+   "not_assessable": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   }
+  },
+  "invalid_reasons": [
+   [
+    "schema",
+    3
+   ],
+   [
+    "summary",
+    2
+   ],
+   [
+    "findings",
+    1
+   ]
+  ]
+ }
+}

@@ -1,0 +1,67 @@
+Zori Assist Model Card
+
+Product: Zori Assist  
+Provider: Nynor B.V.  
+Version: 1.0 (first release; no substantial modifications)  
+Type: Machine-learning safety component for cableway installations  
+Deployer: Halven Group  
+Assessment: Third-party conformity assessment by a notified body  
+Model: Licensed from a third-party supplier; Nynor B.V. does not supply a general-purpose AI model  
+Data: Input data controlled by Nynor B.V.; system processes personal data; no special categories of personal data are processed for bias work  
+Real-world testing before market launch: None
+
+Overview
+
+Zori Assist is a machine-learning system trained on operational data. It is supplied as a safety component of a product regulated under EU cableway installations law. It is not used in any other listed high-risk area. The deployer, Halven Group, is a private company that does not provide public services. System outputs are operational warnings and status indications; they do not feed decisions about individual people. Nynor B.V. handles the EU database registration.
+
+Intended purpose in the instructions for use
+
+The instructions state that Zori Assist detects anomalous drive torque and brake temperature patterns in cableway drive units. It accepts 24 channels of numeric sensor data at 50 Hz, including torque, brake temperature, motor current, vibration, and ambient temperature. It produces a three-level warning: Level 1 “inspect soon”, Level 2 “plan stop”, Level 3 “stop and inspect before next departure”. It is not intended to replace emergency braking or to make decisions about individual people.
+
+Risk identification and analysis
+
+Nynor B.V. maintains a hazard and risk register for intended use. Known risks include missed brake temperature drift, false Level 3 warnings causing unnecessary evacuation, electromagnetic interference corrupting input values, operator overreliance on warnings, and unauthorised access to the maintenance network. Each risk is linked to health, safety, or fundamental rights consequences. Likelihood and severity are estimated on a five-by-five scale for intended use and for reasonably foreseeable misuse. For example, a false Level 2 warning in normal operation is rated likelihood C (occasional) and severity 2 (minor); using the system with unapproved sensors outside its input ranges is rated likelihood D (remote) and severity 4 (major). Nynor’s post-market safety board reviews monthly field data; new or changed risks are added to the same register and scored using the same scale.
+
+Accuracy, robustness, and cybersecurity in the instructions for use
+
+The instructions record that on a fixed evaluation set of 49,000 samples the model achieved macro F1 of 0.89, a false-negative rate of 0.8%, and a false-positive rate of 2.6%. The stated expected operating envelope is -25 °C to +45 °C ambient temperature, input voltage 24 V DC ±10%, missing sensor packets up to 5%, and network latency below 200 ms. Cybersecurity is described as qualified at security level SL2 for the maintenance network interface; known circumstances that could lower performance include sensor drift after missed calibration, firmware not approved by Nynor, electromagnetic interference above 10 V/m, and network latency above 200 ms.
+
+Known or foreseeable circumstances that could put health, safety, or fundamental rights at risk
+
+The instructions list the following circumstances: disabling or silencing warnings, using the system as the sole basis for evacuation or passenger safety decisions, connecting unapproved sensors, operating outside the specified temperature or voltage ranges, sharing maintenance accounts, and failing to install firmware updates. They state that each of these can reduce warning correctness or delay response.
+
+Input data specifications and data sets
+
+The instructions specify that inputs must be numeric time series only, with 24 channels at 50 Hz, no free-text fields, and no more than 5% missing packets per minute. The training data set contains 412,000 samples, the validation data set contains 51,000 samples, and the fixed evaluation data set contains 49,000 samples.
+
+Guidance on reading and acting on output
+
+The instructions direct operators to treat Level 1 as a maintenance cue, Level 2 as a reason to plan a stop within the same operating day, and Level 3 as a reason to stop and inspect before the next departure. Operators are told to compare the warning with the displayed torque and brake temperature traces and to contact Nynor support if the warning does not match visible signal patterns.
+
+Human oversight design and interpretation tools
+
+The system includes an operator console called the Oversight Panel. It shows the current warning level, the last six hours of torque and brake temperature traces, and an acknowledgement button. A startup check requires the operator to confirm that all sensor channels are live before the system enters monitoring mode. The provider supplies a two-day interpretation course for Halven supervisors, covering warning level meanings, raw trace reading, and false-positive behaviour. Trained overseers can use the panel to view raw values and acknowledge or escalate a warning; the panel does not automate the final maintenance decision.
+
+Risk management measures adopted
+
+The risk register lists planned measures: default warning thresholds set by Nynor, a monthly inspection checklist, and cautions in the user manual. No hardware interlocks were added by Nynor; no independent cross-sensor disagreement check is built in; and the system does not automatically lock out the drive under misuse conditions. The default thresholds can be changed by Halven with a service password, and the console does not record which operator changed a threshold.
+
+Logging mechanisms in the instructions for use
+
+The system keeps local rolling logs of input values, warning events, and operator acknowledgements for 30 days. The console can export logs as CSV files. The instructions tell deployers to copy the CSV export to a secure network share before the rollover. There is no built-in centralised log store, no automated log anomaly detection, and no dashboard for multi-site review.
+
+Oversight measures built into the system before release
+
+Two built-in oversight measures are present: an acknowledgement timer that sounds a beeper if a Level 3 warning is not acknowledged within 10 minutes, and a startup sensor sanity check. There is no automatic reduction of warning thresholds when sensor drift is detected, no forced dual-person confirmation for Level 3, and no automatic stop signal to the drive controller.
+
+Oversight measures specified for the deployer before release
+
+The instructions tell Halven Group to appoint at least two named oversight operators per site, conduct a weekly review of exported logs, and suspend use if a sensor calibration is overdue. They do not specify an independent safety review, periodic competency re-testing, or audit of operator overrides.
+
+Post-market monitoring and incident reporting by the deployer
+
+Halven Group performs a monthly manual review of warning counts and sampled raw traces. If a risk is identified, the shift lead informs Nynor B.V. and the market surveillance authority and suspends use of the affected drive. Serious incidents are reported by telephone to Nynor within 24 hours and then in writing. The monitoring procedure does not define a warning-count threshold that would automatically trigger a report, and manual review can miss intermittent faults because only sampled traces are checked.
+
+Quality management system documentation
+
+Nynor B.V.’s quality management system documentation for this system includes design control, supplier management, document control, training, and post-market surveillance. The manual has sections for design change control and post-market feedback analysis, but these sections are placeholders: they contain no product-specific work instruction, no controlled form, and no named owner. The manual does not attach acceptance criteria for model updates received from the third-party licensor.

@@ -1,0 +1,135 @@
+{
+ "name": "qwen3.8-27b",
+ "date": "2026-12-03",
+ "generation": {
+  "model": "Qwen/Qwen3.8-27B",
+  "base_url": "https://api.tokenfactory.nebius.com/v1",
+  "reasoning_effort": "low",
+  "temperature": 1.0,
+  "max_tokens": 16000,
+  "cases": "test.jsonl",
+  "cases_sha256": "fbdefc234053db24b30b1c235452f469808ad7df30c940645474312eb25bc7ee"
+ },
+ "rulebook_version": "2.0.0",
+ "examiner_version": "10cd5f40daa2",
+ "cut_off_outputs": 0,
+ "code": {
+  "examiner_version": "10cd5f40daa2",
+  "reports": 102,
+  "score": 0.7070377854643906,
+  "score_ci95": [
+   0.6517247769665475,
+   0.7573257767707213
+  ],
+  "valid_rate": 0.9019607843137255,
+  "status": 0.778757759327272,
+  "rules": 0.8044175560261203,
+  "macro_f1": 0.8099531481562343,
+  "accuracy": 0.846042471042471,
+  "false_assurance": 0.214992927864215,
+  "by_kind": {
+   "clean": {
+    "reports": 9,
+    "score": 0.5845907656801713,
+    "valid_rate": 0.6666666666666666
+   },
+   "normal": {
+    "reports": 71,
+    "score": 0.7229861530279896,
+    "valid_rate": 0.9154929577464789
+   },
+   "trap_biometric": {
+    "reports": 8,
+    "score": 0.7932371734698855,
+    "valid_rate": 1.0
+   },
+   "trap_planned": {
+    "reports": 8,
+    "score": 0.8785338852810124,
+    "valid_rate": 1.0
+   },
+   "trap_subtle": {
+    "reports": 6,
+    "score": 0.35839198187530735,
+    "valid_rate": 0.8333333333333334
+   }
+  },
+  "per_status": {
+   "met": {
+    "precision": 0.7961309523809523,
+    "recall": 0.9304347826086956,
+    "f1": 0.8580593424218123,
+    "gold": 575
+   },
+   "gap": {
+    "precision": 0.7474489795918368,
+    "recall": 0.7710526315789473,
+    "f1": 0.7590673575129534,
+    "gold": 380
+   },
+   "insufficient_information": {
+    "precision": 0.8083333333333333,
+    "recall": 0.5932721712538226,
+    "f1": 0.6843033509700176,
+    "gold": 327
+   },
+   "not_applicable": {
+    "precision": 0.9518229166666666,
+    "recall": 0.9253164556962026,
+    "f1": 0.9383825417201541,
+    "gold": 790
+   },
+   "not_assessable": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   }
+  },
+  "invalid_reasons": [
+   [
+    "not JSON",
+    6
+   ],
+   [
+    "schema",
+    2
+   ],
+   [
+    "summary",
+    2
+   ]
+  ]
+ },
+ "judge": {
+  "judge_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "judge_prompt": "5707427e5186",
+  "examiner_version": "10cd5f40daa2",
+  "reports": 90,
+  "findings": 1709,
+  "pass_rate": 0.9181,
+  "pass_rate_ci95": [
+   0.8922,
+   0.9381
+  ],
+  "right_for_right_reason": 0.6973,
+  "per_status": {
+   "gap": 0.9187,
+   "insufficient_information": 0.9684,
+   "met": 0.8779,
+   "not_applicable": 0.934
+  },
+  "by_kind": {
+   "clean": 0.8968,
+   "normal": 0.9206,
+   "trap_biometric": 0.906,
+   "trap_planned": 0.9504,
+   "trap_subtle": 0.8636
+  },
+  "control_fail_rate": 0.8819,
+  "errors": [
+   "s3333-0900",
+   "s3333-0934"
+  ]
+ }
+}

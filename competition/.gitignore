@@ -1,0 +1,47 @@
+# --- Python / uv ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# --- Secrets: API keys live only in a local .env (never commit) ---
+.env
+.env.*
+!.env.example
+
+# --- Training / eval outputs (large; keep on Modal volumes, not in git) ---
+checkpoints/
+outputs/
+wandb/
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+*.gguf
+
+# --- Scratch ---
+scratch/
+tmp/
+*.log
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Data that lives on Hugging Face, not in git (Halo App skips files over 10 MB) ---
+Datasets/Dataset_B/dataset_b.jsonl
+Datasets/Dataset_C/data/
+Datasets/Dataset_G/raw/
+Datasets/Dataset_G/data/
+# Dataset C teacher runs: inputs of build.py, too big for git (kept locally; the built rows are on HF)
+Benchmarking/dsC-*/outputs.jsonl

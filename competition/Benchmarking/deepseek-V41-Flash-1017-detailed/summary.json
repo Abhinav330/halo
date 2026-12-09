@@ -1,0 +1,134 @@
+{
+ "name": "deepseek-V41-Flash-1017-detailed",
+ "date": "2026-12-03",
+ "generation": {
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "base_url": "https://api.tokenfactory.nebius.com/v1",
+  "reasoning_effort": "low",
+  "temperature": 1.0,
+  "max_tokens": 16000,
+  "cases": "test.jsonl",
+  "cases_sha256": "fbdefc234053db24b30b1c235452f469808ad7df30c940645474312eb25bc7ee",
+  "teacher_prompt": "detailed",
+  "teacher_prompt_sha": "1c96fb590db5"
+ },
+ "rulebook_version": "2.0.0",
+ "examiner_version": "10cd5f40daa2",
+ "cut_off_outputs": 5,
+ "code": {
+  "examiner_version": "10cd5f40daa2",
+  "reports": 102,
+  "score": 0.7680481356842094,
+  "score_ci95": [
+   0.7126187809437999,
+   0.8196958592374274
+  ],
+  "valid_rate": 0.9019607843137255,
+  "status": 0.820506725155103,
+  "rules": 0.9756312428464011,
+  "macro_f1": 0.8303650853639859,
+  "accuracy": 0.8637254901960785,
+  "false_assurance": 0.14947683109118087,
+  "by_kind": {
+   "clean": {
+    "reports": 9,
+    "score": 0.8218472412686051,
+    "valid_rate": 1.0
+   },
+   "normal": {
+    "reports": 71,
+    "score": 0.7720699573249757,
+    "valid_rate": 0.9014084507042254
+   },
+   "trap_biometric": {
+    "reports": 8,
+    "score": 0.881077846596702,
+    "valid_rate": 1.0
+   },
+   "trap_planned": {
+    "reports": 8,
+    "score": 0.6887752455146134,
+    "valid_rate": 0.75
+   },
+   "trap_subtle": {
+    "reports": 6,
+    "score": 0.5947488269013542,
+    "valid_rate": 0.8333333333333334
+   }
+  },
+  "per_status": {
+   "met": {
+    "precision": 0.8504823151125402,
+    "recall": 0.9346289752650176,
+    "f1": 0.8905723905723906,
+    "gold": 566
+   },
+   "gap": {
+    "precision": 0.7444168734491315,
+    "recall": 0.8426966292134831,
+    "f1": 0.7905138339920948,
+    "gold": 356
+   },
+   "insufficient_information": {
+    "precision": 0.7680608365019012,
+    "recall": 0.645367412140575,
+    "f1": 0.701388888888889,
+    "gold": 313
+   },
+   "not_applicable": {
+    "precision": 0.9720744680851063,
+    "recall": 0.9080745341614906,
+    "f1": 0.938985228002569,
+    "gold": 805
+   },
+   "not_assessable": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   }
+  },
+  "invalid_reasons": [
+   [
+    "not JSON",
+    5
+   ],
+   [
+    "schema",
+    4
+   ],
+   [
+    "summary",
+    1
+   ]
+  ]
+ },
+ "judge": {
+  "judge_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "judge_prompt": "5707427e5186",
+  "examiner_version": "10cd5f40daa2",
+  "reports": 92,
+  "findings": 1762,
+  "pass_rate": 0.9359,
+  "pass_rate_ci95": [
+   0.9245,
+   0.9477
+  ],
+  "right_for_right_reason": 0.727,
+  "per_status": {
+   "gap": 0.93,
+   "insufficient_information": 0.9752,
+   "met": 0.8828,
+   "not_applicable": 0.9658
+  },
+  "by_kind": {
+   "clean": 0.924,
+   "normal": 0.9415,
+   "trap_biometric": 0.9366,
+   "trap_planned": 0.9206,
+   "trap_subtle": 0.8947
+  },
+  "control_fail_rate": 0.8831,
+  "errors": []
+ }
+}

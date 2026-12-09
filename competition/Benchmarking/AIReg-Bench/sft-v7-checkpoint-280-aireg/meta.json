@@ -1,0 +1,9 @@
+{
+ "benchmark": "AIReg-Bench",
+ "model": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v7/merged/checkpoint-280",
+ "base_url": "http://localhost:8000/v1",
+ "temperature": 0.3,
+ "reasoning_effort": "low",
+ "max_tokens": 16000,
+ "items": 120
+}

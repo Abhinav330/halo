@@ -1,0 +1,11 @@
+{
+ "model": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c/merged/checkpoint-300",
+ "base_url": "http://localhost:8000/v1",
+ "reasoning_effort": "low",
+ "temperature": 0.3,
+ "max_tokens": 16000,
+ "cases": "test.jsonl",
+ "cases_sha256": "fbdefc234053db24b30b1c235452f469808ad7df30c940645474312eb25bc7ee",
+ "recount_summary": true,
+ "seed": 1
+}

@@ -1,0 +1,88 @@
+# SFT v7 = v7 Alpha (DECISION_LOG 6 Dec): v6b's config with only the data changed to mix-v7 (maths at high effort only,
+# plus 71 hard-extra rows at high effort, train only) and the repo name, each marked v7.
+# gpt-oss-20b LoRA SFT on 2x H200 (HF Jobs flavor h200x2). Built from Halo's GPT-OSS cookbook LoRA recipe
+# (human-docs/cookbooks/halo-gpt-oss-cookbook.md) and examples/sft/gptoss/gptoss-20b-multinode-ep.yaml.
+# Runs in the stock Halo 1.3.0 image (no Halo changes) through our wrapper, which adds eval-loss early stopping
+# (patience 3) to Halo's stock SFT script. HF Jobs command: Train/SFT/README.md. Inside the container:
+# torchrun --nproc_per_node 2 train_sft.py gptoss-20b-lora-h200.yaml 
+# Smoke test first: add --max_steps=5
+
+# --- Model ---
+model_name_or_path: openai/gpt-oss-20b    # MXFP4 experts decoded to bf16 at load
+moe_balancing: bias_update               # DeepSeek-V3 aux-loss-free: trains router.bias by sign updates; zeroes the aux coef itself
+attn_implementation: flash_attention_3    # pinned, not auto-detected; fine with reset_sinks (SFT default)
+
+# --- Dataset ---
+dataset:
+- roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v7:sft   # v7: mix v6b with maths high-effort only + 71 hard-extra rows (Dataset_G/v7.py, tag v1.0.0); v6b: mix v5 + 134 gpt-oss-120b rows; v5c: v4's task + legal rows, 900 base self-distilled general rows at 20/60/20 low/medium/high (Dataset_G/v5.py, tag v1.0.0); a YAML file, as Halo refuses --dataset on the command line. Halo would eval on a split named test, so the default config (train/eval/test) is never used here
+dataset_num_proc: 23      # tokenization workers: half of h200x2's 46 vCPU
+# test_size unset: Halo bakes the config's lone `validation` split as its eval set, for eval_loss and early stopping.
+# v5c: 173 rows = 93 task + 30 legal + 50 general, so early stopping also watches legal and general answers
+conversation_field: messages
+# Deviation from the cookbook: multiturn.jinja drops `thinking`, so it would train the JSON with an empty
+# analysis channel. Harmony renders the last assistant turn's `thinking` as the analysis channel.
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+train_on_completions_only: true
+# Not the cookbook's <|start|>assistant: in Halo 1.3.0 a span must reach a terminator (<|return|>, <|call|>) before the
+# next <|start|>, and the analysis turn ends at <|end|> with the final turn's <|start|> after it, so the whole analysis
+# was masked and only final + <|return|> trained (run 6b131b7a scored 0: no reasoning). This marker starts with a plain
+# token, so <|start|> bounds nothing: one span runs from the analysis to <|return|> and trains both channels.
+assistant_message_template: assistant<|channel|>analysis
+reasoning_effort_field: reasoning_effort   # task rows "low", general rows low/medium/high (v3); without it the harmony template says "Reasoning: medium" (teammate, DECISION_LOG 14)
+
+# --- Attention ---
+# reset_sinks: true is the SFT default: sinks neutralized, FA3 on Hopper, fits 24k rows.
+# A later GRPO stage that wants the pretrained sinks needs reset_sinks: false here too (flex/eager on Hopper).
+expert_parallel_size: 2                   # 16 of 32 experts per GPU
+use_grouped_gemm: true
+
+# --- LoRA (cookbook values) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_up_proj, down_proj]
+lora_modules_to_save: [router]           # v3: embed_tokens and lm_head no longer trained whole; bias_update needs router
+lora_dropout: 0.1
+# Adapter-only saves (merge_expert_lora_on_save off) so load_best_model_at_end is allowed. Merge after training:
+# Eval/eval_job.py merge onto roger33303/gpt-oss-20b-BF16, which export_base.py (own CPU job) saves from the same decode training uses.
+
+# --- Sequence ---
+max_length: 32768                         # rows longer than this are DROPPED, not cut; our clear rows reach about 10.5k
+packing: false                            # batch 1 has no padding to save
+
+# --- Optimization ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8           # x 2 GPUs (data-parallel) = 16 rows per step
+gradient_checkpointing: true              # needed at 24k tokens on 141 GB
+gradient_checkpointing_kwargs:
+  use_reentrant: true                     # MoE runs reentrant GC
+num_train_epochs: 5                       # upper bound (user, 5 Dec; was 3); early stopping ends it sooner. Also sets the cosine length
+learning_rate: 5.0e-5                     # v3 (v2: 1.0e-4)
+lr_scheduler_type: cosine_with_min_lr
+lr_scheduler_kwargs:
+  min_lr_rate: 0.01                       # floor = 1% of peak LR
+warmup_steps: 0.05                        # below 1 = fraction of the run
+optim: adamw_torch_fused                  # runs as Halo's AdamWBF16 (default); fp32_non_ep_params stays off
+adam_beta2: 0.96
+weight_decay: 0.05
+
+# --- Output ---
+output_dir: outputs/gpt-oss-20b-lora      # container disk, deleted when the job ends: every save is pushed to the Hub repo
+save_steps: 20                            # v5c (v4: 15); must equal eval_steps. v7: 2,216 rows / 16 = ~139 steps per epoch
+save_total_limit: 2
+save_only_model: true
+eval_strategy: steps
+eval_steps: 20                            # v5c
+logging_steps: 10
+report_to: tensorboard                    # logs in output_dir/runs, uploaded to the same Hub repo at every save
+metric_for_best_model: eval_loss         # marks the best checkpoint; save rotation never deletes it
+greater_is_better: false
+load_best_model_at_end: true
+# early stopping (patience 3, warmup evals skipped) is in train_sft.py, not a config key
+push_to_hub: true                        # checkpoints + TensorBoard logs + log/run.log to one HF model repo
+hub_strategy: all_checkpoints             # every checkpoint-N folder is uploaded as it is saved; Halo writes no final model, so the best one must be there
+hub_always_push: true                     # push every save even if the previous upload is still running (default skips it)
+hub_model_id: roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v7   # v7   # run_sft.sh passes the repo on the command line anyway
+hub_private_repo: false                   # user made both SFT repos public (4 Dec); no private-storage limit

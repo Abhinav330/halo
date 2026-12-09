@@ -1,0 +1,30 @@
+{
+ "judge_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+ "judge_prompt": "5707427e5186",
+ "examiner_version": "10cd5f40daa2",
+ "reports": 94,
+ "findings": 1738,
+ "pass_rate": 0.9338,
+ "pass_rate_ci95": [
+  0.921,
+  0.9458
+ ],
+ "right_for_right_reason": 0.7045,
+ "per_status": {
+  "gap": 0.9465,
+  "insufficient_information": 1.0,
+  "met": 0.849,
+  "not_applicable": 0.9705
+ },
+ "by_kind": {
+  "clean": 0.915,
+  "normal": 0.9466,
+  "trap_biometric": 0.8971,
+  "trap_planned": 0.9038,
+  "trap_subtle": 0.8889
+ },
+ "control_fail_rate": null,
+ "errors": [
+  "s3333-0389"
+ ]
+}

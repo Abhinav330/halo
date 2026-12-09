@@ -1,0 +1,95 @@
+# Venjun Deployment Plan
+
+**Deployer:** Fika plc  
+**Version:** 1.0  
+**Date:** 15 October 2025  
+**Prepared by:** Ingrid Solberg, Deployment Manager, Fika plc
+
+## 1. Purpose and system overview
+
+Fika plc is a private company that delivers a public service in the education and vocational training sector. This plan covers the deployment of Venjun, an AI system supplied by Keltra AB. Venjun is intended to determine access, admission or assignment of natural persons to educational and vocational training institutions at all levels. Its outputs are used directly in decisions about individual people.
+
+Venjun is a machine-learning system trained on historical data. It is built on a model licensed from a third party; Keltra AB does not supply a general-purpose AI model itself. Keltra AB has completed its own internal conformity control for Venjun, with no external notified body involved. The provider has not carried out real-world testing before placing the system on the market. This is the first version of Venjun and it has not been substantially modified. Keltra AB handles any EU database registration for Venjun itself.
+
+Fika plc controls the input data fed to the system during operational use. Venjun processes personal data. No special categories of personal data are used for bias monitoring or correction work.
+
+## 2. Deployment scope
+
+Venjun will be used by Fika plc admissions teams across three regional service centres. The system will support decisions for upper-secondary school places, adult education courses and vocational training programmes. Every recommendation made by Venjun will be reviewed by a human case officer before a final decision is issued.
+
+## 3. Targeted risk measures
+
+Fika plc has identified the main operational risks as: biased or inconsistent recommendations, over-reliance on automated output, poor handling of incomplete input data, and leakage of personal data between cases.
+
+The following risk measures are in place:
+
+- Venjun recommendations below a confidence score of 0.60 are automatically routed for manual assessment without a system recommendation.
+- A second human reviewer is required for any decision that changes the recommendation by more than 20 ranking positions.
+- Monthly local audits compare recommendation rates across institution types and applicant backgrounds, using only non-special-category data.
+- Access to Venjun is role-based and limited to named case officers. All access attempts are logged.
+- Input data is validated at upload; records with missing mandatory fields are quarantined and not sent to the model.
+
+## 4. Training, validation and test data
+
+Keltra AB’s technical documentation states that Venjun uses 1.4 million historical applicant records for training, 160,000 records for validation and 160,000 records for testing. The data covers 2019 to 2024 and includes different institution types, regions, and prior education pathways. Duplicate records, withdrawn applications and entries with missing final decision fields were removed. The test set is held separate from the training and validation sets.
+
+Fika plc will monitor input data quality during deployment by checking for missing fields, unusual distributions and changes in applicant characteristics compared with the baseline.
+
+## 5. Automatic recording of events
+
+Venjun automatically records events over its lifetime. Each inference creates an append-only log entry with a timestamp, case ID, model version, input data version, confidence score, recommendation, threshold applied, and user ID. Logs are stored by Keltra AB for the lifetime of the system and are available to Fika plc through a read-only export.
+
+## 6. Day-to-day operational logs
+
+Fika plc uses the following logs to monitor Venjun day to day:
+
+- Daily recommendation volumes by institution type and programme.
+- Daily error and missing-data rates.
+- Daily override counts and reasons entered by case officers.
+- Weekly score distribution checks to detect drift.
+- Monthly comparison of recommendations with final human decisions.
+
+Operational logs are retained by Fika plc for 12 months and reviewed by the Deployment Manager every working day.
+
+## 7. Transparency for output interpretation
+
+Venjun’s design includes transparency features to help Fika plc interpret its output. Each recommendation is accompanied by a plain-language explanation showing the three most influential applicant characteristics and an uncertainty label. The system also shows a comparison band based on similar past applications, without exposing personal data from those past applications.
+
+Fika plc case officers receive training on how to read these explanations and when to override a recommendation.
+
+## 8. Measures to follow instructions for use
+
+Fika plc has adopted technical and organisational measures so Venjun is used as described in Keltra AB’s instructions for use:
+
+- Venjun is deployed only in the version and configuration described by Keltra AB.
+- No automatic decision is made without human confirmation.
+- Model parameters cannot be changed by Fika plc staff.
+- System updates are applied only after approval by the Deployment Manager.
+- Case officers must complete a two-hour training course before gaining access.
+
+## 9. Deployer interface in the technical documentation
+
+Keltra AB’s technical documentation contains a basic description of the user interface given to Fika plc. The interface is a secure web portal with:
+
+- a searchable application list;
+- a case detail view;
+- a recommendation panel showing score and confidence;
+- an explanation panel;
+- an override form with a required reason field;
+- an audit export function.
+
+## 10. EU declaration of conformity
+
+Keltra AB’s EU declaration of conformity for Venjun version 1.0 is dated 12 September 2025 in Stockholm. It is signed by Maja Lindqvist, Head of Regulatory Affairs, on behalf of Keltra AB. The document bears her handwritten signature.
+
+## 11. Observations on provider post-market monitoring logs
+
+Keltra AB’s post-market monitoring relies on a monthly export of support tickets and a summary of average response times. It does not link reported incidents to individual cases, track outcome drift across applicant groups, or automatically alert on changing recommendation patterns. No feedback loop currently connects Fika plc’s day-to-day logs to the provider’s post-market monitoring.
+
+## 12. Observations on the provider’s quality management system
+
+Keltra AB’s quality manual describes an internal review step for changes, but the regulatory strategy for conformity assessment procedures is thin. Changes are assessed by a single internal reviewer against a one-page checklist. There is no fixed threshold for when a retrained model or a change in the third-party model licensor should trigger a new internal conformity review or additional validation.
+
+## 13. Data protection impact assessment input
+
+For Fika plc’s data protection impact assessment, Keltra AB provided a high-level data flow diagram and a list of three processing activities. It did not provide retention periods for applicant data, a sub-processor list for the third-party model, or details about how the licensed model handles personal data. Fika plc must currently document several data flows as assumptions, which weakens the assessment.

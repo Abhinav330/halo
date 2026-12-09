@@ -1,0 +1,92 @@
+{
+ "name": "sft-v5c-checkpoint-300",
+ "date": "2026-12-06",
+ "generation": {
+  "model": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c/merged/checkpoint-300",
+  "base_url": "http://localhost:8000/v1",
+  "reasoning_effort": "low",
+  "temperature": 0.3,
+  "max_tokens": 16000,
+  "cases": "test.jsonl",
+  "cases_sha256": "fbdefc234053db24b30b1c235452f469808ad7df30c940645474312eb25bc7ee",
+  "recount_summary": true
+ },
+ "rulebook_version": "2.0.0",
+ "examiner_version": "10cd5f40daa2",
+ "cut_off_outputs": 0,
+ "code": {
+  "examiner_version": "10cd5f40daa2",
+  "reports": 102,
+  "score": 0.8908999219097249,
+  "score_ci95": [
+   0.8682716074667175,
+   0.9096549172979186
+  ],
+  "valid_rate": 1.0,
+  "status": 0.867986339318641,
+  "rules": 0.9825542522740601,
+  "macro_f1": 0.882200425466695,
+  "accuracy": 0.9004801396769969,
+  "false_assurance": 0.11513583441138421,
+  "by_kind": {
+   "clean": {
+    "reports": 9,
+    "score": 0.9157143291048992,
+    "valid_rate": 1.0
+   },
+   "normal": {
+    "reports": 71,
+    "score": 0.893811469148447,
+    "valid_rate": 1.0
+   },
+   "trap_biometric": {
+    "reports": 8,
+    "score": 0.9141341554315239,
+    "valid_rate": 1.0
+   },
+   "trap_planned": {
+    "reports": 8,
+    "score": 0.9513679052717905,
+    "valid_rate": 1.0
+   },
+   "trap_subtle": {
+    "reports": 6,
+    "score": 0.7076220462802657,
+    "valid_rate": 1.0
+   }
+  },
+  "per_status": {
+   "met": {
+    "precision": 0.9,
+    "recall": 0.9198113207547169,
+    "f1": 0.9097978227060652,
+    "gold": 636
+   },
+   "gap": {
+    "precision": 0.8880778588807786,
+    "recall": 0.8837772397094431,
+    "f1": 0.8859223300970874,
+    "gold": 413
+   },
+   "insufficient_information": {
+    "precision": 0.7932011331444759,
+    "recall": 0.7777777777777778,
+    "f1": 0.7854137447405329,
+    "gold": 360
+   },
+   "not_applicable": {
+    "precision": 0.9509132420091324,
+    "recall": 0.9444444444444444,
+    "f1": 0.9476678043230944,
+    "gold": 882
+   },
+   "not_assessable": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   }
+  },
+  "invalid_reasons": []
+ }
+}

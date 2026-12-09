@@ -1,0 +1,11 @@
+{
+ "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+ "base_url": "https://api.tokenfactory.nebius.com/v1",
+ "reasoning_effort": "low",
+ "temperature": 1.0,
+ "max_tokens": 32000,
+ "cases": "retry_cases.jsonl",
+ "cases_sha256": "ad5f87c65f84ae516e497acb9c3618b9eb09c24a070b652ff1a0ca3b9c75e541",
+ "teacher_prompt": "clear63",
+ "teacher_prompt_sha": "3323aab9539e"
+}

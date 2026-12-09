@@ -1,0 +1,108 @@
+{
+ "name": "sft-checkpoint-75",
+ "date": "2026-12-05",
+ "generation": {
+  "model": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora/merged/checkpoint-75",
+  "base_url": "http://localhost:8000/v1",
+  "reasoning_effort": "low",
+  "temperature": 1.0,
+  "max_tokens": 16000,
+  "cases": "test.jsonl",
+  "cases_sha256": "fbdefc234053db24b30b1c235452f469808ad7df30c940645474312eb25bc7ee"
+ },
+ "rulebook_version": "2.0.0",
+ "examiner_version": "10cd5f40daa2",
+ "cut_off_outputs": 0,
+ "code": {
+  "examiner_version": "10cd5f40daa2",
+  "reports": 102,
+  "score": 0.0,
+  "score_ci95": [
+   0.0,
+   0.0
+  ],
+  "valid_rate": 0.0,
+  "status": 0.0,
+  "rules": 0.0,
+  "macro_f1": 0.0,
+  "accuracy": 0.0,
+  "false_assurance": 0.0,
+  "by_kind": {
+   "clean": {
+    "reports": 9,
+    "score": 0.0,
+    "valid_rate": 0.0
+   },
+   "normal": {
+    "reports": 71,
+    "score": 0.0,
+    "valid_rate": 0.0
+   },
+   "trap_biometric": {
+    "reports": 8,
+    "score": 0.0,
+    "valid_rate": 0.0
+   },
+   "trap_planned": {
+    "reports": 8,
+    "score": 0.0,
+    "valid_rate": 0.0
+   },
+   "trap_subtle": {
+    "reports": 6,
+    "score": 0.0,
+    "valid_rate": 0.0
+   }
+  },
+  "per_status": {
+   "met": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   },
+   "gap": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   },
+   "insufficient_information": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   },
+   "not_applicable": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   },
+   "not_assessable": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   }
+  },
+  "invalid_reasons": [
+   [
+    "not JSON",
+    71
+   ],
+   [
+    "summary",
+    14
+   ],
+   [
+    "findings",
+    9
+   ],
+   [
+    "schema",
+    8
+   ]
+  ]
+ }
+}

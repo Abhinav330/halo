@@ -1,0 +1,105 @@
+{
+ "name": "gpt-oss-20b-t0.3-low",
+ "date": "2026-12-05",
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "base_url": "https://openrouter.ai/api/v1",
+  "reasoning_effort": "low",
+  "temperature": 0.3,
+  "max_tokens": 16000,
+  "cases": "test.jsonl",
+  "cases_sha256": "fbdefc234053db24b30b1c235452f469808ad7df30c940645474312eb25bc7ee",
+  "recount_summary": true
+ },
+ "rulebook_version": "2.0.0",
+ "examiner_version": "10cd5f40daa2",
+ "cut_off_outputs": 0,
+ "code": {
+  "examiner_version": "10cd5f40daa2",
+  "reports": 102,
+  "score": 0.42176342747446827,
+  "score_ci95": [
+   0.36355848154672143,
+   0.47961819544617157
+  ],
+  "valid_rate": 0.7254901960784313,
+  "status": 0.5819503103819119,
+  "rules": 0.5789467045801746,
+  "macro_f1": 0.569679548964461,
+  "accuracy": 0.6574074074074074,
+  "false_assurance": 0.33210332103321033,
+  "by_kind": {
+   "clean": {
+    "reports": 9,
+    "score": 0.5909051943182604,
+    "valid_rate": 0.7777777777777778
+   },
+   "normal": {
+    "reports": 71,
+    "score": 0.3956439250222616,
+    "valid_rate": 0.6901408450704225
+   },
+   "trap_biometric": {
+    "reports": 8,
+    "score": 0.4670665327302476,
+    "valid_rate": 0.75
+   },
+   "trap_planned": {
+    "reports": 8,
+    "score": 0.6112599237223103,
+    "valid_rate": 0.875
+   },
+   "trap_subtle": {
+    "reports": 6,
+    "score": 0.16406542088839784,
+    "valid_rate": 0.8333333333333334
+   }
+  },
+  "per_status": {
+   "met": {
+    "precision": 0.6678200692041523,
+    "recall": 0.8336933045356372,
+    "f1": 0.7415946205571565,
+    "gold": 463
+   },
+   "gap": {
+    "precision": 0.39375,
+    "recall": 0.6406779661016949,
+    "f1": 0.487741935483871,
+    "gold": 295
+   },
+   "insufficient_information": {
+    "precision": 0.5384615384615384,
+    "recall": 0.1417004048582996,
+    "f1": 0.22435897435897434,
+    "gold": 247
+   },
+   "not_applicable": {
+    "precision": 0.9323770491803278,
+    "recall": 0.7398373983739838,
+    "f1": 0.8250226654578422,
+    "gold": 615
+   },
+   "not_assessable": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   }
+  },
+  "invalid_reasons": [
+   [
+    "schema",
+    21
+   ],
+   [
+    "not JSON",
+    4
+   ],
+   [
+    "findings",
+    3
+   ]
+  ]
+ }
+}

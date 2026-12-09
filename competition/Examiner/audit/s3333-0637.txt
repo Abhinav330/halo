@@ -1,0 +1,57 @@
+Opvel Insight Model Card  
+Version 1.0 — Initial release  
+Provider: Norta AB  
+Deployer: City of Morsin  
+Document date: 14 March 2025
+
+### System overview
+
+Opvel Insight is a machine-learning system trained on historical emergency call data. It evaluates and classifies incoming emergency calls and proposes priority levels for dispatch of police, fire, and medical first response services, including emergency healthcare patient triage. Its outputs are used in decisions about individual people, such as which calls receive an ambulance first or whether a caller is transferred to a nurse line.
+
+The provider, Norta AB, controls all input data. The system processes personal data, including voice recordings, call transcripts, phone numbers, caller location, and timestamps. Norta does not process any special categories of personal data for bias detection or correction work. Opvel Insight is built on a licensed third-party base model, but Norta supplies no general-purpose AI model itself.
+
+This is the first version of Opvel Insight, and it has not been substantially modified. Norta carried out the conformity assessment internally, without a notified body. Before market launch, Norta tested the system in real-world conditions outside a regulatory sandbox and without deployers. Norta also handles the EU database registration for the system.
+
+### Intended use and deployer context
+
+The deployer is the City of Morsin, a public authority. Opvel Insight is used in the Morsin emergency communications centre. Call takers receive a suggested priority score for each call, but the system does not autonomously dispatch units.
+
+### Risk identification and analysis
+
+Norta’s safety team, the Opvel Risk Working Group, maintains a structured risk register for Opvel Insight. It identifies and analyses known and foreseeable risks to health, safety, and fundamental rights in the intended use. The register covers failure modes such as misclassifying a cardiac arrest as low priority, wrongly elevating a non-urgent call and diverting ambulances, dropping calls due to poor audio quality, and producing different error rates for callers with non-native accents or elderly voices. Each risk is scored on a five-by-five likelihood and severity matrix, and the team reviews the register at least quarterly. The City of Morsin conducted its own local risk workshop before deployment and documented additional risks linked to rush-hour call volume and tunnel coverage gaps in the eastern district.
+
+### Data reflecting the geographical, behavioural, and functional setting
+
+The training and evaluation data reflect the specific setting where Opvel Insight is used. Norta obtained a data licence covering emergency call handling in Morsin and two neighbouring municipalities. The dataset includes anonymised emergency call recordings, transcripts, call-taker category labels, dispatch outcomes, radio logs, and incident timestamps. It also includes local place names, street pronunciations, and region-specific expressions. Audio samples vary by background noise, mobile network quality, and call-taker workstation headset types. Norta controls this data pipeline; the deployer does not alter or supply input data.
+
+### Logging
+
+Opvel Insight records event logs for situations where the system may pose a risk or where a substantial modification occurs. Each call evaluation stores the model version, input audio metadata, transcript token count, confidence score, suggested priority, whether the call taker overrode the suggestion, and a timestamp. A dedicated risk log entry is written when model confidence falls below 0.72, when the call taker marks an output as incorrect, or when a system update changes the model version. These logs are retained for 18 months and include integrity checksums.
+
+### Human oversight and interface tools
+
+The system includes a “Dispatcher Cockpit” interface. Call takers see the original audio player, a live transcript, the suggested priority, and key risk indicators such as “unclear breathing,” “multiple casualties,” or “caller unable to answer.” The interface provides an override button, a free-text comment field, and a manual queue option. Call takers may choose not to use Opvel Insight at all by switching to a legacy paper and form-based triage process. They are free to disregard, override, or reverse any system output before dispatch. No automatic dispatch or downstream action occurs without a human decision.
+
+### Quality management system: standards and resource management
+
+Norta’s quality management system documents the technical specifications and standards applied to Opvel Insight. The primary references are ISO/IEC 42001 for AI management, ISO 27001 for information security, and ISO 9001 for quality processes. Where harmonised standards are not applied in full, Norta uses the internal “Norta Safety Baseline 2.3,” which specifies stress testing for audio degradation, fallback behaviour during network loss, and human review checklists. The quality system also covers resource management. Norta holds escrowed copies of the licensed third-party model weights, maintains a secondary inference provider in a different EU region, and keeps a 24/7 on-call machine learning operations team. Supply of the underlying model is secured through a five-year licence with an escrow clause. Annual capacity reviews ensure that server and telephony dependencies remain sufficient for Morsin call volumes.
+
+### Deployer cooperation with competent authorities
+
+The City of Morsin has appointed an AI liaison officer within its emergency services department. The officer maintains an incident log for Opvel Insight, provides access to call records and system outputs during inspections, and participates in any action competent authorities take regarding the system. Morsin also notifies Norta of serious incidents and shares post-incident summaries with the regional supervisory authority upon request.
+
+### Technical documentation: monitoring, functioning, control, and performance
+
+Norta’s technical documentation describes how Opvel Insight is monitored, how it works, and how it is controlled. It includes an architecture summary, the input data specification, and the conditions under which model outputs are generated. The documentation reports accuracy overall and for specific groups: overall priority agreement with call-taker labels is 89.4%, but accuracy for callers with strong non-native accents is 74.3%, for callers over 70 it is 81.9%, and for calls with background traffic noise it is 77.5%. The documentation lists foreseeable unintended outcomes, such as over-triage causing ambulance diversion and under-triage causing delayed response to stroke or anaphylaxis. It links these outcomes to risks to health, safety, and fundamental rights. It also describes human oversight measures, the interpretability panel that shows which call features most influenced a suggestion, and the input data specifications, including 8 kHz mono audio, supported telephony codecs, and required metadata fields.
+
+The documentation explains why the chosen performance metrics suit Opvel Insight. The primary metric is macro-averaged recall across priority classes, because emergency categories are highly imbalanced. A secondary metric is per-class false negative rate for life-threatening categories such as cardiac arrest, stroke, and severe bleeding. Calibration error for confidence scores is also tracked, along with the median time from call start to first suggestion, which is 0.7 seconds.
+
+### Instructions for use and declaration of conformity
+
+The instructions for use describe the log events Opvel Insight records, but the built-in mechanisms for deployers to collect, store, and interpret those logs are limited. Morsin’s administrators can see that logs exist, but the instructions do not provide a deployer-facing log viewer, an export tool, or retention configuration guidance. Logs can only be requested from Norta support, and interpretation requires the deployer to use an external SIEM with no supplied dashboard or field mapping.
+
+Accuracy, robustness, and cybersecurity are maintained at version 1.0 levels. Norta performed one external penetration test before release and a synthetic-noise robustness suite, but there is no continuous adversarial validation or lifecycle security monitoring. For example, model performance on spliced or replayed audio has not been re-tested since the initial release, and no periodic certification of the telephony integration has been performed by the deployer.
+
+The EU declaration of conformity for Opvel Insight states that the system meets the high-risk rules and includes the product name, provider details, version, date, and applicable standards. It is available in Swedish and English. Norta has not produced translations for the national authorities in other Member States where the system may be sold or distributed.
+
+The technical documentation includes a copy of the operator manual, but it is not the same instructions for use delivered to the City of Morsin. The documentation folder contains a pre-release draft from November 2024, not the release 1.0 manual issued in February 2025. As a result, the documented interface screens and log descriptions do not match the deployer’s current version in several places.

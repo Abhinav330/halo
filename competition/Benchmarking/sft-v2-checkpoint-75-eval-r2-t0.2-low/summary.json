@@ -1,0 +1,92 @@
+{
+ "name": "sft-v2-checkpoint-75-eval-r2-t0.2-low",
+ "date": "2026-12-05",
+ "generation": {
+  "model": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2/merged/checkpoint-75",
+  "base_url": "http://localhost:8000/v1",
+  "reasoning_effort": "low",
+  "temperature": 0.2,
+  "max_tokens": 16000,
+  "cases": "eval.jsonl",
+  "cases_sha256": "800d1ac5910f75a6131b7096d751b0ee042b4d53527032c8da7db1550d229ba1",
+  "recount_summary": true
+ },
+ "rulebook_version": "2.0.0",
+ "examiner_version": "10cd5f40daa2",
+ "cut_off_outputs": 0,
+ "code": {
+  "examiner_version": "10cd5f40daa2",
+  "reports": 102,
+  "score": 0.8695659635096902,
+  "score_ci95": [
+   0.8495516576959414,
+   0.888515980081919
+  ],
+  "valid_rate": 1.0,
+  "status": 0.8436593092728819,
+  "rules": 0.9731925804569226,
+  "macro_f1": 0.8600055275191132,
+  "accuracy": 0.8813704496788008,
+  "false_assurance": 0.14285714285714285,
+  "by_kind": {
+   "clean": {
+    "reports": 9,
+    "score": 0.8425939166072705,
+    "valid_rate": 1.0
+   },
+   "normal": {
+    "reports": 71,
+    "score": 0.8868131479927265,
+    "valid_rate": 1.0
+   },
+   "trap_biometric": {
+    "reports": 8,
+    "score": 0.8441024743198282,
+    "valid_rate": 1.0
+   },
+   "trap_planned": {
+    "reports": 8,
+    "score": 0.8945222752191698,
+    "valid_rate": 1.0
+   },
+   "trap_subtle": {
+    "reports": 6,
+    "score": 0.7066085874545646,
+    "valid_rate": 1.0
+   }
+  },
+  "per_status": {
+   "met": {
+    "precision": 0.8403614457831325,
+    "recall": 0.9177631578947368,
+    "f1": 0.8773584905660378,
+    "gold": 608
+   },
+   "gap": {
+    "precision": 0.8733509234828496,
+    "recall": 0.8401015228426396,
+    "f1": 0.8564036222509702,
+    "gold": 394
+   },
+   "insufficient_information": {
+    "precision": 0.7617866004962779,
+    "recall": 0.7469586374695864,
+    "f1": 0.7542997542997543,
+    "gold": 411
+   },
+   "not_applicable": {
+    "precision": 0.96962879640045,
+    "recall": 0.9349240780911063,
+    "f1": 0.9519602429596907,
+    "gold": 922
+   },
+   "not_assessable": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   }
+  },
+  "invalid_reasons": []
+ }
+}

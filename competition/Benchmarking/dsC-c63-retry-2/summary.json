@@ -1,0 +1,93 @@
+{
+ "name": "dsC-c63-retry-2",
+ "date": "2026-12-04",
+ "generation": {
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "base_url": "https://api.tokenfactory.nebius.com/v1",
+  "reasoning_effort": "low",
+  "temperature": 1.0,
+  "max_tokens": 32000,
+  "cases": "retry_cases.jsonl",
+  "cases_sha256": "ad5f87c65f84ae516e497acb9c3618b9eb09c24a070b652ff1a0ca3b9c75e541",
+  "teacher_prompt": "clear63",
+  "teacher_prompt_sha": "3323aab9539e"
+ },
+ "rulebook_version": "2.0.0",
+ "examiner_version": "10cd5f40daa2",
+ "cut_off_outputs": 0,
+ "code": {
+  "examiner_version": "10cd5f40daa2",
+  "reports": 53,
+  "score": 0.8563453525525156,
+  "score_ci95": [
+   0.80116112290917,
+   0.9007886691547903
+  ],
+  "valid_rate": 0.9622641509433962,
+  "status": 0.864045916355789,
+  "rules": 0.9934539507810921,
+  "macro_f1": 0.9073727173727174,
+  "accuracy": 0.9212175470008953,
+  "false_assurance": 0.14074074074074075,
+  "by_kind": {
+   "normal": {
+    "reports": 35,
+    "score": 0.8657882560001766,
+    "valid_rate": 0.9714285714285714
+   },
+   "trap_biometric": {
+    "reports": 6,
+    "score": 0.9065639657843838,
+    "valid_rate": 1.0
+   },
+   "trap_planned": {
+    "reports": 2,
+    "score": 0.9132311774068207,
+    "valid_rate": 1.0
+   },
+   "trap_subtle": {
+    "reports": 10,
+    "score": 0.7817868575757203,
+    "valid_rate": 0.9
+   }
+  },
+  "per_status": {
+   "met": {
+    "precision": 0.8271186440677966,
+    "recall": 0.9568627450980393,
+    "f1": 0.8872727272727272,
+    "gold": 255
+   },
+   "gap": {
+    "precision": 0.9261083743842364,
+    "recall": 0.7800829875518672,
+    "f1": 0.8468468468468467,
+    "gold": 241
+   },
+   "insufficient_information": {
+    "precision": 0.9096385542168675,
+    "recall": 0.9207317073170732,
+    "f1": 0.9151515151515153,
+    "gold": 164
+   },
+   "not_applicable": {
+    "precision": 0.9845474613686535,
+    "recall": 0.975929978118162,
+    "f1": 0.9802197802197803,
+    "gold": 457
+   },
+   "not_assessable": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   }
+  },
+  "invalid_reasons": [
+   [
+    "findings",
+    2
+   ]
+  ]
+ }
+}

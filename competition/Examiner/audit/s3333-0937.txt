@@ -1,0 +1,84 @@
+# Model Card: Nyop Assist
+
+## Model Details
+
+- Product name: Nyop Assist
+- Provider: Ravel SAS
+- Version: 1.0, first release, with no substantial modification since release
+- System type: machine-learning scoring system trained on historical structured data
+- Underlying model: obtained from a third party under a licence; Ravel SAS does not supply a general-purpose AI model as part of this product
+- Deployer: Morny plc, a private company that does not provide public services
+- Input data control: Ravel SAS, not Morny plc, controls the input data configuration and pipeline
+- Conformity assessment: performed by Ravel SAS through internal control; no notified body took part
+- Pre-launch testing: no real-world or live pilot testing occurred before market launch
+
+## Intended Use
+
+Nyop Assist is intended to evaluate the creditworthiness of natural persons or establish their credit score. It is not intended for financial fraud detection. Morny plc uses the system outputs in decisions about individual people.
+
+## Risk Likelihood and Severity Estimation
+
+Ravel SAS carries out an internal risk estimation exercise before market launch. It rates identified risk scenarios on a five-level likelihood scale and a four-level severity scale.
+
+For intended use, the main risk considered is score miscalibration leading to over-extension or under-extension of credit. That risk is rated as “possible” likelihood and “moderate” severity, because the score is not the only input to credit decisions.
+
+For reasonably foreseeable misuse, the provider considers use outside the credit team and use of the score as a standalone automatic decision without further review. Those scenarios are rated from “unlikely” to “possible” in likelihood, with severity from “moderate” to “major”. The estimates are held in a risk register owned by the Ravel SAS conformity team.
+
+## Targeted Risk Management Measures
+
+Ravel SAS has adopted specific measures for the risks identified.
+
+- An output band override blocks scores outside the 200–800 range.
+- The output includes a “not for sole decision” flag and a model version identifier.
+- Deployer staff receive written guidance that scores must be used together with existing credit-policy rules.
+- An input-drift monitor suppresses outputs when key feature aggregates move outside pre-set bounds.
+- The API contract rejects batch requests that do not include a case identifier.
+
+These measures are documented in the risk register and are linked to the likelihood and severity ratings described above.
+
+## Documented Data Preparation Steps
+
+Ravel SAS documents six data-preparation operations.
+
+- Annotation attaches business meaning to raw feature codes.
+- Labelling assigns outcome categories for model training.
+- Cleaning removes malformed records and impossible value combinations.
+- Updating refreshes feature mappings on a six-week cycle.
+- Enrichment adds non-personal regional economic indicators.
+- Aggregation rolls monthly account behaviour into 3-month and 12-month summary windows.
+
+Each step is recorded in a data-preparation log with the tool version, date, and operator initials.
+
+## Impact Assessment for First Use
+
+Morny plc carried out an initial deployment impact assessment before first use. It covers the affected population segments, decision workflow, access to review, and expected error consequences.
+
+The assessment is versioned. When any element changes, such as a scorecard cut-off, an input data version, or a decision policy, Morny updates the assessment. Where an earlier assessment is similar, the relevant sections are reused and the reuse decision is recorded in the change log.
+
+## EU Database Registration by the Provider
+
+Ravel SAS handles the EU database registration for Nyop Assist itself.
+
+The registration describes the intended purpose as creditworthiness evaluation or credit scoring of natural persons, excluding financial fraud detection. It lists the components and functions the system supports: feature ingestion, score computation, score output, drift alerting, and audit logging.
+
+The registration gives a short description of the data and inputs: non-personal structured credit-file aggregates and regional economic indicators. No personal data are processed. It describes the operating logic as a machine-learning model that converts input features into a credit score in the 200–800 range, with threshold-based warning flags.
+
+The registered status is currently “on the market, in service.”
+
+## Post-Market Monitoring of Further Risks
+
+Ravel SAS collects monthly post-market monitoring data from Morny plc. The data include score distribution, override rate, appeal count, and input-drift alerts. The provider reviews these reports in a monthly operations meeting.
+
+The current monitoring review does not evaluate further risks that may appear in the data. The provider only checks whether predefined operational thresholds are exceeded. It does not run a new likelihood or severity assessment for newly appearing risk patterns, does not add new risk scenarios to the risk register based on monitoring findings, and does not feed monitoring anomalies back into the risk estimation model. As a result, emerging failure modes may be noticed operationally but are not formally risk-assessed.
+
+## Instructions for Use: Pre-Fixed Changes and Performance
+
+The instructions for use supplied to Morny plc contain a static section titled “Known change envelope.” It states that future score distributions may drift within ±8 points of the first-release baseline and that quarterly recalibration may occur.
+
+This statement is limited. No specific change from the first conformity assessment, no measured performance delta, and no concrete recalibration plan are fixed in advance. The text is generic tolerance language rather than a description of actual changes or performance outcomes that the provider has determined and committed to before release.
+
+## Technical Documentation: Copy of Instructions for Use
+
+Ravel SAS includes a placeholder cover sheet for the instructions for use in its technical documentation. The placeholder records the document title, version number, and a blank issue date.
+
+The placeholder is not the actual copy given to Morny plc. The technical documentation does not contain the issued instructions, has no deployer-specific appendix, no delivery record, and no confirmation of which version Morny received. A reader cannot verify from the technical documentation which instructions were actually in effect for the deployer.

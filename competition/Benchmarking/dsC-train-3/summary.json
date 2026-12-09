@@ -1,0 +1,108 @@
+{
+ "name": "dsC-train-3",
+ "date": "2026-12-04",
+ "generation": {
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "base_url": "https://api.tokenfactory.nebius.com/v1",
+  "reasoning_effort": "low",
+  "temperature": 1.0,
+  "max_tokens": 16000,
+  "cases": "train.jsonl",
+  "cases_sha256": "08733be645793f091406aaef9d6b591ad3e91088f04308df59dccbb5bdae0afc"
+ },
+ "rulebook_version": "2.0.0",
+ "examiner_version": "10cd5f40daa2",
+ "cut_off_outputs": 9,
+ "code": {
+  "examiner_version": "10cd5f40daa2",
+  "reports": 812,
+  "score": 0.8011096493436246,
+  "score_ci95": [
+   0.787725259654564,
+   0.8153406681491013
+  ],
+  "valid_rate": 0.9642857142857143,
+  "status": 0.7922487342364094,
+  "rules": 0.9849069485398231,
+  "macro_f1": 0.7786414953680683,
+  "accuracy": 0.8306245129689414,
+  "false_assurance": 0.15779368127072788,
+  "by_kind": {
+   "clean": {
+    "reports": 74,
+    "score": 0.8391761864337498,
+    "valid_rate": 0.9459459459459459
+   },
+   "normal": {
+    "reports": 565,
+    "score": 0.8042955212197135,
+    "valid_rate": 0.9663716814159292
+   },
+   "trap_biometric": {
+    "reports": 63,
+    "score": 0.8191485437943955,
+    "valid_rate": 1.0
+   },
+   "trap_planned": {
+    "reports": 62,
+    "score": 0.8198134220999733,
+    "valid_rate": 0.9354838709677419
+   },
+   "trap_subtle": {
+    "reports": 48,
+    "score": 0.6570882823446326,
+    "valid_rate": 0.9583333333333334
+   }
+  },
+  "per_status": {
+   "met": {
+    "precision": 0.8416837399888247,
+    "recall": 0.9410662224073303,
+    "f1": 0.8886048569462196,
+    "gold": 4802
+   },
+   "gap": {
+    "precision": 0.632703777335984,
+    "recall": 0.8416528925619835,
+    "f1": 0.7223719676549865,
+    "gold": 3025
+   },
+   "insufficient_information": {
+    "precision": 0.6986373165618449,
+    "recall": 0.49297337278106507,
+    "f1": 0.5780572419774501,
+    "gold": 2704
+   },
+   "not_applicable": {
+    "precision": 0.9789947486871718,
+    "recall": 0.8776059179556154,
+    "f1": 0.9255319148936171,
+    "gold": 7435
+   },
+   "not_assessable": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "gold": 0
+   }
+  },
+  "invalid_reasons": [
+   [
+    "not JSON",
+    9
+   ],
+   [
+    "schema",
+    9
+   ],
+   [
+    "findings",
+    7
+   ],
+   [
+    "summary",
+    4
+   ]
+  ]
+ }
+}
