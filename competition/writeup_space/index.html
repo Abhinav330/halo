@@ -333,7 +333,7 @@ pre{font:400 12.5px/1.6 var(--mono);background:var(--bg-alt);border:1px solid va
     <div class="figs">
       <div class="fig wide reveal">
         <h3>Charlie against every model we ran</h3>
-        <p class="sub">Task score on the 102 test cases, every row with <code>--recount_summary</code>. Charlie and the base are 3-seed means at temperature 0.3; the others are single runs on their hosts' settings, so read small gaps as rough (details in chapter 10).</p>
+        <p class="sub">Task score on the 102 test cases, every row with <code>--recount_summary</code>. Charlie and the base are 3-seed means at temperature 0.3; the others are single runs on their hosts' settings, so read small gaps as rough (details in chapter 10). Nemotron is left out: 101 of 102 of its reports were cut off.</p>
         <svg id="c-board-top" role="img" aria-label="Task score of Charlie and every other model we ran"></svg>
       </div>
       <div class="fig wide reveal">
@@ -1300,7 +1300,7 @@ function draw(){
   grouped("c-f1",F1.map(r=>[r[0],r[1],r[2]]),{L:170});
   grouped("c-kind",KIND.map(r=>[r[0],r[1],r[3],r[2],r[4]]),{L:130});
   hbar("c-board",BOARD,{what:"Task score",L:280});
-  hbar("c-board-top",BOARD,{what:"Task score",L:280});
+  hbar("c-board-top",BOARD.filter(r=>!r[0].startsWith("Nemotron")),{what:"Task score",L:280});
   quad();
   scatter();
   hbar("c-tokens",TOK,{what:"Tokens per case",max:12000,fmt:int,ticks:[0,4000,8000,12000],tick:t=>t?(t/1000)+"k":"0",L:130,R:62});
@@ -1327,7 +1327,7 @@ tv("c-seeds",["Model","Seed 0","Seed 1","Seed 2","Mean"],SEEDS.map(r=>[r[0],...r
 tv("c-f1",["Status","Base F1","Charlie F1"],F1.map(r=>[r[0],f3(r[1]),f3(r[2])]));
 tv("c-kind",["Kind","Base score","Base valid","Charlie score","Charlie valid"],KIND.map(r=>[r[0],f3(r[1]),pct(r[2]),f3(r[3]),pct(r[4])]));
 tv("c-board",["Model","Task score","Note"],BOARD.map(r=>[r[0],f3(r[1]),r[3]]));
-tv("c-board-top",["Model","Task score","Note"],BOARD.map(r=>[r[0],f3(r[1]),r[3]]));
+tv("c-board-top",["Model","Task score","Note"],BOARD.filter(r=>!r[0].startsWith("Nemotron")).map(r=>[r[0],f3(r[1]),r[3]]));
 tv("c-quad",["Run","Eval-split task score","MMLU validation"],RUNS.filter(r=>r[2]!=null).map(r=>[r[0],f3(r[1]),f3(r[2])]));
 tv("c-scatter",["Model","Output tokens","Task score"],[...SCAT.map(r=>[r[0],int(r[1]),f3(r[2])]),["gpt-oss-20b (base)","about 2,200 to 2,550","0.411"]]);
 tv("c-tokens",["What","Tokens per case"],TOK.map(r=>[r[0],int(r[1])]));
