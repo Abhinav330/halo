@@ -409,8 +409,8 @@ def main():
     ap.add_argument("--run", choices=RUNS, default="v2", help="which SFT run: its model repo and the sft-<run>- name prefix")
     ap.add_argument("--checkpoint", help="e.g. checkpoint-75 (default: the run's best); base = our BF16 base, unmerged (use --name)")
     ap.add_argument("--name", help="evaluation folder name (default: sft-<checkpoint>)")
-    ap.add_argument("--cases", default="test.jsonl", choices=["test.jsonl", "eval.jsonl", "aireg", "mmlu", "mmlu-validation"],
-                    help="Dataset_B split (pick sampling settings on eval, report on test), or aireg: AIReg-Bench, or mmlu: Halo exam_qa on cais/mmlu test (mmlu-validation: its validation split, for selection)")
+    ap.add_argument("--cases", default="test.jsonl", choices=["test.jsonl", "eval.jsonl", "fresh.jsonl", "aireg", "mmlu", "mmlu-validation"],
+                    help="Dataset_B split (pick sampling settings on eval, report on test; fresh: new cases from make_cases.py, another seed), or aireg: AIReg-Bench, or mmlu: Halo exam_qa on cais/mmlu test (mmlu-validation: its validation split, for selection)")
     ap.add_argument("--temperature", type=float, nargs="+", default=[1.0], help="several values: a sweep")
     ap.add_argument("--max_tokens", type=int, default=16000)
     ap.add_argument("--reasoning_effort", nargs="+", default=["low"], help="several values: a sweep")

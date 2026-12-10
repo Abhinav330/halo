@@ -44,6 +44,8 @@ ignores the summary, shows the same gain. The full reasoning and timing are in `
 | Task score, raw replies | 0.141 | 0.152 |
 | Valid report rate, raw replies | 0.245 | 0.170 |
 | Per-requirement status accuracy, raw replies, no validity check | 0.622 | 0.914 |
+| Task score, 100 fresh cases, with `--recount_summary` | 0.449 | 0.863 |
+| Per-requirement status accuracy, 100 fresh cases, raw replies | 0.630 | 0.902 |
 | MMLU test accuracy (Halo exam_qa) | 0.840 | 0.794 |
 | AIReg-Bench kappa vs human ratings (lenient parse) | 0.744 | 0.761 |
 
@@ -80,7 +82,9 @@ Licences and revisions are in `builds_on` in `submission.yaml`.
 
 Cases and gold labels are synthetic and not legal advice. The test split was never trained on. Its scores were still
 seen during development: the teacher's prompt was compared on it, six finalists were scored on it, and we switched the
-submission to Charlie after seeing its test score. So 0.887 is somewhat optimistic. Without `--recount_summary` the task
+submission to Charlie after seeing its test score. So 0.887 is somewhat optimistic. To measure that, on 10 Dec, after every choice was made, we generated 100 fresh cases
+(`make_cases.py`, seed 7777, `Datasets/Dataset_B/data/fresh.jsonl`) and scored both models on them the same way:
+0.449 for the base and 0.863 for Charlie (`Benchmarking/fresh_report.py`). Without `--recount_summary` the task
 score barely moves (0.141 to 0.152). General knowledge drops (MMLU test 0.840 to 0.794, worst on maths). MMLU and AIReg-Bench are single runs.
 
 ## Acknowledgment

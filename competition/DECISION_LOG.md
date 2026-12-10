@@ -2602,3 +2602,27 @@ User asked for a check of every competition rule and eligibility item, then "fix
     - Moved out: the per-seed scores, the long recount rationale (it stays in `submission.yaml` notes, and SUBMISSION.md points there), the retrain details and the full `builds_on` list (it points to the manifest).
     - Every decimal in it is in the manifest, and the writeup number check passes.
   - (6) `work` committed and `submission` re-synced (next entry's commit).
+
+### 2026-12-10: Fresh-items eval, audit item 3 (user: "follow this order. complete it and let me know": 1 free fixes, 2 fresh-items eval, 3 push to fork, 4 clean-clone test, 5 trajectories)
+
+- **Cases:** `make_cases.py --seed 7777 --systems 100` wrote `Datasets/Dataset_B/data/fresh.jsonl` (sha256 ef552a56...) with the same writer as Dataset B, DeepSeek-V4-Pro-0813 on Nebius.
+  - The first pass wrote 96. Two resumes wrote the other 4, each rejected earlier by the generator's own "gives away the labels" check.
+  - No case_id and no description prefix overlap with Dataset B.
+  - The mix is normal 63-67, clean 9, trap_planned 9, trap_biometric 8, trap_subtle 7.
+- **Eval:** `Eval/eval_job.py` now also accepts `--cases fresh.jsonl`; its self-check passes.
+  - HF jobs `6b1a9f21` (base) and `6b1a9f27` (v5c checkpoint-300) used the settings of the reported test runs: vllm 0.32.0, h200, t 0.3, effort low, recount, seeds 0 1 2. Both completed, 100/100 reports per seed.
+- **Scoring:** new `Benchmarking/fresh_report.py` prints the results-table rows for a split. On `test` it reproduces the manifest exactly (0.411/0.887, 0.745/0.997, 0.141/0.152, 0.245/0.170, 0.622/0.914).
+  - On `fresh` (3-seed means):
+    - task score: base 0.449, Charlie 0.863;
+    - valid rate: 0.813 vs 0.987;
+    - false assurance: 0.304 vs 0.134;
+    - raw task score: 0.120 vs 0.140;
+    - raw valid rate: 0.220 vs 0.163;
+    - status accuracy, raw: 0.630 vs 0.902.
+  - Charlie's 0.887 on test drops to 0.863 on fresh items. That is the small optimism the limits section predicted, and the gain holds.
+- **Submission:**
+  - Two `result.points` rows were added (fresh task score, fresh status accuracy). The headline stays the test split.
+  - The limitations sentence now has the fresh result, and the 6 run folders and fresh.jsonl are in `artifacts`.
+  - SUBMISSION.md got the same two table rows and the sentence; every decimal in it is in the manifest, and the writeup number check passes.
+  - This adds about 12.8 MB to the branch.
+- **Not done:** the writeup Space doesn't mention the fresh result yet.
