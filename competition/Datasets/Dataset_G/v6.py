@@ -13,7 +13,7 @@ V5 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(V5)
 G, V4 = V5.G, V5.V4
 KIMI, MIX6 = G.DATA / "kimi_extra", G.DATA / "mix_v6"
-REPO, VERSION, SEED = "roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v6", "1.0.0", 20261206
+REPO, VERSION, SEED = "charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v6", "1.0.0", 20261206
 
 KIMI_CARD = """- **Kimi-extra rows** (`kind` `general-kimi`, train only, v6): {n} reasoning rows for ten general subjects
   (formal logic, high-school mathematics and statistics, electrical engineering, public relations, security

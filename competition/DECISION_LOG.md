@@ -2486,3 +2486,82 @@ User asked for a check of every competition rule and eligibility item, then "fix
   - The Nebius tenant ID in the 9 Dec billing entry is masked as "Tenant [account id]" in both copies.
 - **Co-author trailer:** Krishnam's GitHub noreply address, not their personal email, because this branch will go public.
 - **Not done:** the push to the public fork (waits for the user), and any HF upload of the left-out outputs (not asked).
+- **Then (user: "commit the work branch so my teammate can do the trajectories etc and after that we will push the code to public repo and run the paid test"):**
+  - Committed and pushed `work` to origin with today's edits, `Benchmarking/status_accuracy.py` and `trajectories/`.
+  - `HANDOFF.md` gained a "`submission` branch" rule: keep working on `work`, never push `submission` or the fork, and the user copies finished changes onto `submission` and pushes it last.
+  - Next: Krishnam's trajectories, then sync `work` → `submission`, push `submission` to origin and the fork, then the paid clean-clone test of run.command (about $5, user's OK given in principle; start only when the user says).
+
+### 2026-12-10: writeup Space redesigned (user: "redesign the UI", then "put a conventional commit message and we push")
+
+- **What:** `writeup_space/index.html` gets a new look: dark and light themes, with light mode as the default on a first visit and the choice saved in localStorage. It adds Geist fonts, a GSAP scroll motion and a Three.js hero shader that falls back to a CSS gradient. There are three interactions: a Base/Charlie toggle, a pinned run timeline and a trap case explorer. The copy was rewritten in plain English with no em or en dashes.
+- **Numbers:** the JS data block is byte-identical to 6fb1dc81. The new `writeup_space/check_numbers.py` checks that, finds any visible number that isn't in the old page, and recomputes MEAS, SEEDS, KIND and F1 from the six headline `summary.json` files. It passes. SCAT, TOK, LEN, MIX and AIREG show up as MANUAL and still need a human check.
+- **Checked:** headless Chrome at 19 viewports from 320x568 to 3440x1440, foldable sizes included. No horizontal overflow, no clipped charts and no hidden content.
+- **Shared:** Abhinav has a preview as a claude.ai artifact (anyone with the link can view it).
+- **Not done:** uploading to the HF Space (Abhinav or the user does that) and syncing to the `submission` branch.
+
+### 2026-12-10: Hugging Face org `charlie-halo` for Krishnam (user: "send HF space, dataset and models invite to krishnam as well")
+
+- Personal HF repos (`roger33303/...`) can't have collaborators. I put the choice to the user, who picked a new organization by giving Krishnam's HF username (`krishnam-raja`, display name Krishnam Raja).
+- I created the org `charlie-halo` ("Charlie – EU AI Act gap auditor (Halo competition)"), type Community, on the free plan with no paid plan. I invited `krishnam-raja` with the **write** role. The user then re-invited them as **admin** themself. The invite is pending, Krishnam must accept it, and it expires in 14 days.
+- The existing model, datasets, trajectories and Space stay on `roger33303`. Moving them would change the URLs in submission.yaml, the writeup, the cards and the X post, four days before the deadline.
+- The org is for new repos, such as Krishnam's trajectories. Any such repo URL must be added to `trajectories` in submission.yaml (on `work`, then synced to `submission`). Krishnam can also open PRs on the public `roger33303` repos.
+
+### 2026-12-10: KrishnamRaja-Hub's trajectory excerpt sent as an HF pull request (user: "we won't upload the entire session", "only include what's actually important", "make sure we don't publish anything sensitive")
+
+- **What:** pull request #1 on the trajectory dataset (now `charlie-halo/halo-charlie-trajectories`; the old `roger33303/...` address in `submission.yaml` redirects to it). It adds `krishnam-trajectories.tar.gz` (110 KB) and a README section. Abhinav merges it.
+- **Excerpt, not the raw log:** from Krishnam's single 43 MB Claude Code session (2 to 10 Dec), only the user prompts, Claude's replies and one line per tool call (name and description) are kept. That's 100 prompts in 412 KB.
+- **Left out on purpose:** tool output, Claude's reasoning, subagent logs, context summaries, slash-command noise, and 11 off-topic turns (Modal sign-up and credits, the Firecrawl account, laptop heat and GPU, the commit email). They're bulky, some held account details, and they don't show how the work was done.
+- **Cleaning:**
+  - `scrub_trajectories.py --env .env --mask somaiya --mask abhinav33303 --mask krishnamnraja`: 1 email and 88 words replaced, 0 secrets.
+  - `trufflehog filesystem` (Docker): 0 verified and 0 unverified secrets.
+  - A hand sweep for account IDs and token shapes, and a read of every long or pasted prompt. All that's left is public GitHub and HF handles and public Notion page IDs.
+  - The uploaded files were downloaded again from `refs/pr/1` and compared byte for byte with the scanned ones.
+- **Kept:** the name "Abhinav". He's credited publicly on the writeup and in his own trajectories, and masking him would make the excerpt hard to follow.
+- **Not done:** updating `submission.yaml` to the new org address (the redirect works; it's Abhinav's call).
+
+### 2026-12-10: All Halo HF repos moved to `charlie-halo` (user: "we have move all the dataset, models, dataset etc everything here of what is on HF, and then update it everywhere")
+
+- **This reverses** the earlier note above ("existing repos stay on `roger33303`"), at the user's word.
+- **Moved (25 repos)**, with names unchanged, through each repo's Settings → "Rename or transfer" in the user's browser, because the fine-grained HF token has no rights on the org:
+  - 14 models: every `halo-gpt-oss-20b-eu-ai-act-gap-sft-lora*` adapter (smoke, v2, v3, v3-smoke, v4, v4-smoke, v5a, v5b, v5c, v6, v6b, v7) and `gpt-oss-20b-BF16`.
+  - 10 datasets: `eu-ai-act-rulebook`, `halo-eu-ai-act-gap-cases`, `-dataset-sft`, `-sft-mix`, `-mix-v4`, `-v5`, `-v6`, `-v6b`, `-v7`, `halo-charlie-trajectories`.
+  - The writeup Space, `charlie-eu-ai-act-gap-auditor`.
+  - The user's other, non-Halo repos stay on `roger33303`.
+- **Checked:**
+  - No Halo repo is left on `roger33303`, and all 25 are public under the org.
+  - The old `huggingface.co/roger33303/...` URLs (model, dataset and Space pages) return 307 to the new ones, and a file download by the old ID still works.
+  - The Space's old direct subdomain (`roger33303-charlie-eu-ai-act-gap-auditor.static.hf.space`) now returns 401. The new one (`charlie-halo-charlie-eu-ai-act-gap-auditor.static.hf.space`) returns 200.
+- **Code updated on `work`:** 151 links in 30 live files now use `charlie-halo/` (submission.yaml, SUBMISSION.md, README, HANDOFF, STATUS, the training configs, eval_job.py, the dataset scripts, the writeup page, trajectories/README.md, .env.example).
+- **Left as they were, on purpose:** the historical records, which describe what was run at the time and are reached through the redirects. These are run `meta.json`/`summary.json`/`scores.json`, the generated `EXPERIMENTS.md` (not edited by hand), and older entries in this log.
+- **Still to do on HF:** 24 cards (README.md) and the Space's `index.html` still say `roger33303`. Updating them needs a token with write access to `charlie-halo`. The `original_adapter_config` files inside v5c's and v6's `merged/checkpoint-300` record the base model's old ID. They are left as training-time metadata, and the ID still resolves through the redirect.
+- **X post:** it can't be edited. Its writeup link uses the old Space page URL, which redirects.
+- **Then (user: "DOne I updated the HF token permission to this org"):**
+  - I updated all 24 model and dataset cards on HF: 391 old links became `charlie-halo/`, one commit per repo. A dry run first, and a re-download after, both show 0 `roger33303` left.
+  - I uploaded `writeup_space/index.html` from `work` to the Space. That is Krishnam's redesign with the new links and the org note. The live static page matches the file apart from the script tag HF injects.
+- **Org move told to the judges (user: "In the submission we also need to mention this, Previously I was doing all the things but to include the other teamate and to organise things we created the org and updated everything"):** one sentence was added to submission.yaml `notes` (no new field), a "Hugging Face organization" line to SUBMISSION.md, and a line under the writeup's byline. They say the repos were on the team lead's personal account `roger33303` until 10 Dec and were moved to `charlie-halo` so both teammates can work on them. Names are unchanged, old links redirect, and older run records still name `roger33303`.
+
+### 2026-12-10: Support's answer on `--recount_summary`: "case to case basis" (user relayed)
+
+- The judges decide per submission whether the summary recount is allowed. It isn't banned outright, and it isn't cleared either.
+- Nothing is changed for now. The submission already shows both sides with and without the flag:
+  - submission.yaml has the raw-reply rows for task score (0.141 → 0.152), valid rate (0.245 → 0.170) and status accuracy (0.622 → 0.914).
+  - SUBMISSION.md explains what the step does, and that it is the same for base and Charlie.
+- If the judges don't accept it, the raw-reply rows are the ones that count. Charlie's lead there rests on status accuracy, not the task score.
+- **Then (user: "we will say in the submission that we are using --recount_summary and also give our technical explanation ... from the fundamentals of ml and AI"):**
+  - Added a rationale to submission.yaml `notes` (no new field) and a "Why we use `--recount_summary`" section to SUBMISSION.md. The six points are construct validity, separation of concerns, no leakage, controlled comparison, sensitivity analysis and timing, plus the cost (raw valid rate 0.170 vs 0.245).
+  - **Timing correction:** in chat I first said the step was decided before any test run. The log shows otherwise: it was adopted on 5 Dec, after v2 was scored on the test split without it (score 0.077; 71 of 93 invalid reports failed the summary check). The text says exactly that, and says the step has been fixed since, before Charlie and for every sweep and reported run.
+- **Then (user: "in the submission.yaml we need to properly explain it because its case to case basis and we have to justify it at any cost"):**
+  - New `Benchmarking/recount_check.py` (free, no calls) measures what the step does on the 6 saved test runs (612 replies).
+    - It changed no key but `summary` and lowered no score.
+    - Every report it made valid had failed only the summary check: base 153, Charlie 253.
+    - 78 base reports and 1 Charlie report that fail for other reasons stay invalid.
+    - Charlie: 253 of 254 raw invalid reports were summary-only, median off by 2 (base 3).
+  - The submission.yaml `notes` rationale was rewritten around these numbers: what it does, the measurements, and seven reasons (construct validity, separation of concerns, no leakage, controlled comparison, sensitivity analysis, reproducibility, timing), plus the cost. SUBMISSION.md got the same measurements and the reproducibility point.
+  - "At any cost" was kept within the facts. The 5 Dec timing and the lower raw valid rate stay in, because a judge can find both in this log.
+- **Fix:** commit 5774b087 broke `submission.yaml` with a double quote inside the double-quoted `notes` (`"Recompute in serving"`). I had run the YAML check before that last edit, not after. It now uses single quotes, and the file parses.
+- **`submission` synced from `work`** (user: "Yes, sync submission"): one new commit on `submission` takes every file changed on `work`, plus the new `Benchmarking/recount_check.py`.
+  - The 55 run outputs listed in `NOT_IN_THIS_BRANCH.md` stay out. Their hashes on `work` still match the table.
+  - `writeup_space/check_numbers.py` is left out too: it reads outputs that aren't in this branch, so it would fail there. It passes on `work`.
+  - `recount_check.py` runs on the branch as it is.
+  - `competition/` is 338 files, 63.8 MB, with no file over 10 MB. gitleaks is clean and `submission.yaml` parses.
+  - The public fork is not pushed yet.

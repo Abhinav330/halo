@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 COMP = HERE.parents[1]
 RAW, DATA = HERE / "raw", HERE / "data"
 CLEAR = COMP / "Datasets" / "Dataset_C" / "data" / "clear"
-REPO, VERSION = "roger33303/halo-eu-ai-act-gap-dataset-sft-mix", "1.0.0"
+REPO, VERSION = "charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix", "1.0.0"
 SEED = 20251205
 EFFORTS = ("low", "medium", "high")
 N = {"train": 600, "eval": 50}
@@ -179,7 +179,7 @@ general behaviour. **Version {version} (frozen):** use the `v{version}` tag.
 ## What is in it
 
 - **Task rows** (`kind` not starting with `general`): Dataset C's `clear` rows unchanged,
-  [roger33303/halo-eu-ai-act-gap-dataset-sft](https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-dataset-sft)
+  [charlie-halo/halo-eu-ai-act-gap-dataset-sft](https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-dataset-sft)
   `v1.0.0`. Reasoning effort `low`.
 - **General rows** (`kind` `general-<source>`): rows of
   [{rollouts}](https://huggingface.co/datasets/{rollouts}) (MIT, commit `{commit}`), in which the base gpt-oss-20b

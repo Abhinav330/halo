@@ -14,7 +14,7 @@ attn_implementation: flash_attention_3    # pinned, not auto-detected; fine with
 
 # --- Dataset ---
 dataset:
-- roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v5:sft   # v5: v4's task + legal rows, 900 base self-distilled general rows at 20/60/20 low/medium/high (Dataset_G/v5.py, tag v1.0.0); a YAML file, as Halo refuses --dataset on the command line. Halo would eval on a split named test, so the default config (train/eval/test) is never used here
+- charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v5:sft   # v5: v4's task + legal rows, 900 base self-distilled general rows at 20/60/20 low/medium/high (Dataset_G/v5.py, tag v1.0.0); a YAML file, as Halo refuses --dataset on the command line. Halo would eval on a split named test, so the default config (train/eval/test) is never used here
 dataset_num_proc: 23      # tokenization workers: half of h200x2's 46 vCPU
 # test_size unset: Halo bakes the config's lone `validation` split as its eval set, for eval_loss and early stopping.
 # v5: 173 rows = 93 task + 30 legal + 50 general, so early stopping also watches legal and general answers
@@ -45,7 +45,7 @@ lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_up_proj, down_proj]
 # v5: no lora_modules_to_save, router stays frozen
 lora_dropout: 0.1
 # Adapter-only saves (merge_expert_lora_on_save off) so load_best_model_at_end is allowed. Merge after training:
-# Eval/eval_job.py merge onto roger33303/gpt-oss-20b-BF16, which export_base.py (own CPU job) saves from the same decode training uses.
+# Eval/eval_job.py merge onto charlie-halo/gpt-oss-20b-BF16, which export_base.py (own CPU job) saves from the same decode training uses.
 
 # --- Sequence ---
 max_length: 32768                         # rows longer than this are DROPPED, not cut; our clear rows reach about 10.5k
@@ -84,5 +84,5 @@ load_best_model_at_end: true
 push_to_hub: true                        # checkpoints + TensorBoard logs + log/run.log to one HF model repo
 hub_strategy: all_checkpoints             # every checkpoint-N folder is uploaded as it is saved; Halo writes no final model, so the best one must be there
 hub_always_push: true                     # push every save even if the previous upload is still running (default skips it)
-hub_model_id: roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5b   # v5   # run_sft.sh passes the repo on the command line anyway
+hub_model_id: charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5b   # v5   # run_sft.sh passes the repo on the command line anyway
 hub_private_repo: false                   # user made both SFT repos public (4 Dec); no private-storage limit

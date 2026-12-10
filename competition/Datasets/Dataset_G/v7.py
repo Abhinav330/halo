@@ -23,7 +23,7 @@ spec.loader.exec_module(V5)
 G, V4 = V5.G, V5.V4
 SRC, MIX, HARD = G.DATA / "mix_v6b", G.DATA / "mix_v7", G.DATA / "hard_extra" / "train.jsonl"
 SEED = 20261207
-REPO, VERSION = "roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v7", "1.0.0"
+REPO, VERSION = "charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v7", "1.0.0"
 V7_CARD = """- **mix v7 changes** (v7, built from mix v6b by `Datasets/Dataset_G/v7.py`): gsm8k and NuminaMath rows are high
   effort only (each medium row swapped for a fresh high-effort row of the same pool: the base model's own answers);
   gpt-oss-extra rows of high-school mathematics, formal logic, college physics and abstract algebra are high effort

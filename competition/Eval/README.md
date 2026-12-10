@@ -1,10 +1,10 @@
 # Benchmark the SFT model (2 HF Jobs, then score locally)
 
 `eval_job.py` reads the run's best checkpoint (`best_model_checkpoint` in the last
-`trainer_state.json`) from `roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2` and does two jobs:
+`trainer_state.json`) from `charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2` and does two jobs:
 
 1. **merge** (Halo 1.3.0 image, `cpu-xl`, ~$1/h): Halo's streaming merge folds the adapter into
-   `roger33303/gpt-oss-20b-BF16`, our own BF16 copy of the base the SFT job decodes (`Train/SFT/export_base.py`, its own CPU job below). The merged model goes to the same repo under `merged/<checkpoint>/` (~42 GB).
+   `charlie-halo/gpt-oss-20b-BF16`, our own BF16 copy of the base the SFT job decodes (`Train/SFT/export_base.py`, its own CPU job below). The merged model goes to the same repo under `merged/<checkpoint>/` (~42 GB).
 2. **generate** (stock `vllm/vllm-openai:v0.32.0`, `h200`, ~$5/h): it serves the merged model and runs every test case
    through `Examiner/run_eval.py`'s `generate()`. Prompts and sampling (temperature 1.0, 16000 max tokens,
    reasoning effort low) match every other Benchmarking row. The log prints one progress bar line per finished case.
@@ -17,8 +17,8 @@ $env:HF_TOKEN = ((Select-String -Path .env -Pattern '^HF_TOKEN=').Line -split '=
 ```
 
 Export the BF16 base (once ever, CPU; it can run while the SFT job trains; it skips when
-`roger33303/gpt-oss-20b-BF16` already holds the model). The log should show three shard lines, `verified: ...` and
-`uploaded roger33303/gpt-oss-20b-BF16`:
+`charlie-halo/gpt-oss-20b-BF16` already holds the model). The log should show three shard lines, `verified: ...` and
+`uploaded charlie-halo/gpt-oss-20b-BF16`:
 
 ```powershell
 hf jobs run --detach --name gptoss20b-export-bf16 --flavor cpu-xl --timeout 1h --secrets HF_TOKEN -v ./competition/Train/SFT:/configs:ro public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- python /configs/export_base.py
@@ -40,7 +40,7 @@ Watch either job with `hf jobs logs <job_id>`. Then download the results and sco
 checkpoint, checkpoint-75 below is an example; the run `6b131b7a` without analysis is in the repo without `-v2`):
 
 ```powershell
-hf download roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2 --include "evaluation/sft-v2-checkpoint-75/*" --local-dir hf_eval
+hf download charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2 --include "evaluation/sft-v2-checkpoint-75/*" --local-dir hf_eval
 ```
 
 ```powershell
@@ -71,7 +71,7 @@ hf jobs run --detach --name gptoss20b-sweep --flavor h200 --timeout 3h --secrets
 Download all 12 and score each (from `competition/`):
 
 ```powershell
-hf download roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2 --include "evaluation/sft-v2-checkpoint-75-eval-t*/*" --local-dir hf_eval
+hf download charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2 --include "evaluation/sft-v2-checkpoint-75-eval-t*/*" --local-dir hf_eval
 ```
 
 ```powershell
@@ -112,7 +112,7 @@ hf jobs run --detach --name gptoss20b-eval-scaled --flavor h200 --timeout 3h --s
 Download and score (from `competition/`):
 
 ```powershell
-hf download roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2 --include "evaluation/sft-v2-checkpoint-75-s*-eval/*" --local-dir hf_eval
+hf download charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2 --include "evaluation/sft-v2-checkpoint-75-s*-eval/*" --local-dir hf_eval
 ```
 
 ```powershell
@@ -146,7 +146,7 @@ Download ours and score both against the experts and the paper's 10 models (writ
 `Benchmarking/AIReg-Bench/results.md` and a `scores.json` per run):
 
 ```powershell
-hf download roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2 --include "evaluation/sft-v2-checkpoint-75-aireg/*" --local-dir hf_eval
+hf download charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2 --include "evaluation/sft-v2-checkpoint-75-aireg/*" --local-dir hf_eval
 ```
 
 ```powershell

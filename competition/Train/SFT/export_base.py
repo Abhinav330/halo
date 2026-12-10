@@ -14,7 +14,7 @@ import json, shutil, sys
 from pathlib import Path
 
 SOURCE = "openai/gpt-oss-20b"
-BASE_REPO = "roger33303/gpt-oss-20b-BF16"
+BASE_REPO = "charlie-halo/gpt-oss-20b-BF16"
 OUT = Path("/tmp/gpt-oss-20b-BF16")
 SUFFIXES = ("_blocks", "_scales")
 

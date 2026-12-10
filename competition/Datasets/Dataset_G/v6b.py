@@ -14,7 +14,7 @@ V5 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(V5)
 G, V4 = V5.G, V5.V4
 EXTRA, MIX = G.DATA / "gptoss_extra", G.DATA / "mix_v6b"
-REPO, VERSION, SEED = "roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v6b", "1.0.0", 20261206
+REPO, VERSION, SEED = "charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v6b", "1.0.0", 20261206
 
 EXTRA_CARD = """- **gpt-oss-extra rows** (`kind` `general-gptoss`, train only, v6b): {n} reasoning rows for ten general subjects
   (formal logic, high-school mathematics and statistics, electrical engineering, public relations, security

@@ -51,7 +51,7 @@ jl, write_jl = G.jl, G.write_jl
 RAW, DATA = G.RAW, G.DATA
 LB, LX, AIA = RAW / "v4_legalbench", RAW / "v4_lexam", RAW / "v4_euaiact" / "data"
 LEGAL, GEN4, MIX4 = DATA / "legal", DATA / "general_v4", DATA / "mix_v4"
-REPO, VERSION = "roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v4", "1.0.0"
+REPO, VERSION = "charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v4", "1.0.0"
 SEED = 20251206
 MEDIUM_SHARE = 0.25   # legal prompts: the rest at low, the effort we serve and AIReg-Bench uses
 LB_FAMILIES = {   # task-name prefix: prompts drawn (even over the family's tasks, even over labels where possible)
@@ -408,7 +408,7 @@ without carrying that report's template onto other legal questions. **Version {v
 ## What is in it
 
 - **Task rows** (`kind` not starting with `general` or `legal`): Dataset C's `clear` rows unchanged,
-  [roger33303/halo-eu-ai-act-gap-dataset-sft](https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-dataset-sft)
+  [charlie-halo/halo-eu-ai-act-gap-dataset-sft](https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-dataset-sft)
   `v1.0.0`. Reasoning effort `low`.
 - **Legal rows** (`kind` `legal-<source>`): the base gpt-oss-20b's own answers (through OpenRouter, temperature
   {temperature}) to legal prompts in other formats, at effort low or medium (the row's `reasoning_effort`):

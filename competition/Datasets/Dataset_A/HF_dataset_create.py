@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = "Dataset_A.json"
-REPO_ID = "roger33303/eu-ai-act-rulebook"
+REPO_ID = "charlie-halo/eu-ai-act-rulebook"
 ENV = HERE.parents[2] / ".env"
 
 YAML = """---

@@ -5,7 +5,7 @@ stock `scripts/training/sft.py` to add eval-loss early stopping (patience 3). (2
 once more after training, so the Hub gets the finished events file. The BF16 base that merges use is saved by a
 separate CPU job, `export_base.py` (see `Eval/README.md`): Halo's training loader decodes `openai/gpt-oss-20b`'s
 MXFP4 experts in memory and never saves them, so that script runs the same decode on CPU and saves it to
-`roger33303/gpt-oss-20b-BF16`. This folder is mounted read-only at `/configs`. Everything else (Halo, its stock
+`charlie-halo/gpt-oss-20b-BF16`. This folder is mounted read-only at `/configs`. Everything else (Halo, its stock
 harmony chat template) comes from the image at `/workspace`. The YAML's `assistant_message_template` is
 `assistant<|channel|>analysis`, not the cookbook's `<|start|>assistant`, so completion-only masking trains the analysis
 as well as the final answer (see the YAML comment). Checkpoints, TensorBoard logs and `log/run.log` are
@@ -49,7 +49,7 @@ v2 forgot general behaviour (AIReg-Bench: 3/120 answers parsed, loops). v3 chang
 `gptoss-20b-lora-h200-v3.yaml` (Halo refuses `--dataset` on the command line; `run_sft.sh` reads the YAML name from
 `SFT_CONFIG`, default v2's). Eval and save every 10 steps (v2: 5), as the epoch is twice as long (DECISION_LOG 5 Dec):
 
-1. **Data:** `roger33303/halo-eu-ai-act-gap-dataset-sft-mix` = Dataset C `clear` (580 train, 93 eval, unchanged) plus
+1. **Data:** `charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix` = Dataset C `clear` (580 train, 93 eval, unchanged) plus
    600 train and 50 eval general rows: the base gpt-oss-20b's own reasoning and answers, taken ready-made from
    `andyrdt/gpt-oss-20b-rollouts` (MIT; ultrachat chat 60%, oasst1 questions 20%, gsm8k maths 15%, mbpp Python 5%) at
    reasoning effort low, medium or high (`Datasets/Dataset_G/general.py`; nothing is generated). The eval split, and
@@ -78,13 +78,13 @@ Smoke test (forces an eval and a save at step 5; step 5's `num_unmasked_output_t
 tokens each (the `build` line), task rows ~3.1k as in v2; far less means the analysis is masked):
 
 ```powershell
-hf jobs run --detach --name gptoss20b-sft-v3-smoke --flavor h200x2 --timeout 1h --secrets HF_TOKEN -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e SFT_CONFIG=gptoss-20b-lora-h200-v3.yaml -v ./competition/Train/SFT:/configs:ro public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash /configs/run_sft.sh roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v3-smoke --max_steps=5 --eval_steps=5 --save_steps=5 --logging_steps=5
+hf jobs run --detach --name gptoss20b-sft-v3-smoke --flavor h200x2 --timeout 1h --secrets HF_TOKEN -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e SFT_CONFIG=gptoss-20b-lora-h200-v3.yaml -v ./competition/Train/SFT:/configs:ro public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash /configs/run_sft.sh charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v3-smoke --max_steps=5 --eval_steps=5 --save_steps=5 --logging_steps=5
 ```
 
 Full run:
 
 ```powershell
-hf jobs run --detach --name gptoss20b-sft-v3 --flavor h200x2 --timeout 4h --secrets HF_TOKEN -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e SFT_CONFIG=gptoss-20b-lora-h200-v3.yaml -v ./competition/Train/SFT:/configs:ro public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash /configs/run_sft.sh roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v3
+hf jobs run --detach --name gptoss20b-sft-v3 --flavor h200x2 --timeout 4h --secrets HF_TOKEN -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e SFT_CONFIG=gptoss-20b-lora-h200-v3.yaml -v ./competition/Train/SFT:/configs:ro public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash /configs/run_sft.sh charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v3
 ```
 
 Then merge and evaluate as in `Eval/README.md`, adding `--run v3` after `merge` / `generate` (runs are named
@@ -97,7 +97,7 @@ v3 lost to the base on AIReg-Bench (kappa 0.626 vs 0.744): it carried the gap-re
 prompts, and 79% of its low-effort rows were task rows (DECISION_LOG 5 Dec). v4 changes only the data, in
 `gptoss-20b-lora-h200-v4.yaml` (everything else as v3; eval and save every 15 steps as the epoch is longer):
 
-- **Data:** `roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v4` v1.0.0 (`Datasets/Dataset_G/v4.py`): Dataset C
+- **Data:** `charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v4` v1.0.0 (`Datasets/Dataset_G/v4.py`): Dataset C
   `clear` (580 train, 93 eval) + 565 / 30 legal rows (the base model's own answers through OpenRouter to LegalBench,
   LEXam and EU AI Act questions; rows with a gold label keep only correct answers) + 370 / 30 general rows, mostly at
   low effort. Low-effort train rows: 47% task (v3 79%). Already published; to rebuild, the steps are in `v4.py`'s
@@ -109,13 +109,13 @@ Smoke test (step 5's `num_unmasked_output_tokens_seen` should be about 80 x 1.9k
 general ~1.5k, legal ~0.6k; far less means the analysis is masked):
 
 ```powershell
-hf jobs run --detach --name gptoss20b-sft-v4-smoke --flavor h200x2 --timeout 1h --secrets HF_TOKEN -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e SFT_CONFIG=gptoss-20b-lora-h200-v4.yaml -v ./competition/Train/SFT:/configs:ro public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash /configs/run_sft.sh roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v4-smoke --max_steps=5 --eval_steps=5 --save_steps=5 --logging_steps=5
+hf jobs run --detach --name gptoss20b-sft-v4-smoke --flavor h200x2 --timeout 1h --secrets HF_TOKEN -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e SFT_CONFIG=gptoss-20b-lora-h200-v4.yaml -v ./competition/Train/SFT:/configs:ro public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash /configs/run_sft.sh charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v4-smoke --max_steps=5 --eval_steps=5 --save_steps=5 --logging_steps=5
 ```
 
 Full run:
 
 ```powershell
-hf jobs run --detach --name gptoss20b-sft-v4 --flavor h200x2 --timeout 4h --secrets HF_TOKEN -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e SFT_CONFIG=gptoss-20b-lora-h200-v4.yaml -v ./competition/Train/SFT:/configs:ro public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash /configs/run_sft.sh roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v4
+hf jobs run --detach --name gptoss20b-sft-v4 --flavor h200x2 --timeout 4h --secrets HF_TOKEN -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e SFT_CONFIG=gptoss-20b-lora-h200-v4.yaml -v ./competition/Train/SFT:/configs:ro public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- bash /configs/run_sft.sh charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v4
 ```
 
 Then merge and evaluate as in `Eval/README.md` with `--run v4` (runs named `sft-v4-<checkpoint>-...`): the eval

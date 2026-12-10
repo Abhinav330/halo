@@ -11,11 +11,11 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPOS = {"clear": "roger33303/halo-eu-ai-act-gap-dataset-sft",         # SFT v2 trained on this one
-         "plain": "roger33303/halo-eu-ai-act-gap-dataset-sft-plain"}   # built, not used for training; own repo so neither overwrites the other
+REPOS = {"clear": "charlie-halo/halo-eu-ai-act-gap-dataset-sft",         # SFT v2 trained on this one
+         "plain": "charlie-halo/halo-eu-ai-act-gap-dataset-sft-plain"}   # built, not used for training; own repo so neither overwrites the other
 VERSION = "1.0.0"
 SPLITS = ("train", "eval", "test")   # Dataset B's split names (user, 4 Dec)
-CASES = "roger33303/halo-eu-ai-act-gap-cases"
+CASES = "charlie-halo/halo-eu-ai-act-gap-cases"
 _spec = importlib.util.spec_from_file_location("dataset_b_hf", HERE.parent / "Dataset_B" / "HF_dataset_create.py")
 B = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(B)

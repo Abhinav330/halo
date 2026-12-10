@@ -1,6 +1,6 @@
 """Benchmark the SFT run's best checkpoint: two HF Jobs (commands in README.md), then score locally.
 
-  merge     Halo training image, cpu-xl: fold the best checkpoint's adapter into roger33303/gpt-oss-20b-BF16 (our own export) with Halo's
+  merge     Halo training image, cpu-xl: fold the best checkpoint's adapter into charlie-halo/gpt-oss-20b-BF16 (our own export) with Halo's
             streaming merge and upload the merged model to <repo>/merged/<checkpoint>/.
   generate  stock vLLM image, h200: serve <repo>/merged/<checkpoint> and run every case of --cases (test or eval;
             aireg runs the 120 AIReg-Bench items through Eval/aireg_bench.py instead; mmlu runs Halo's own
@@ -27,17 +27,17 @@ from pathlib import Path
 from types import SimpleNamespace
 
 COMP = Path(__file__).resolve().parents[1]   # /comp in the jobs, competition/ locally
-RUNS = {"v2": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2",   # clear data; the repo without -v2 holds run 6b131b7a, which never trained the analysis
-        "v3": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v3",   # clear + general rows, router only, lr 5e-5 (DECISION_LOG 5 Dec)
-        "v4": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v4",   # v3's config on the mix-v4 data (legal rows, low-effort general rows)
-        "v5a": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5a",  # mix-v5, router frozen, attention-only LoRA, lr 5e-5
-        "v5b": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5b",  # mix-v5, router frozen, attention + experts, lr 2e-5
-        "v5c": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c",  # v4's config on the mix-v5 data
-        "v6": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v6",  # v5c's config on mix-v6 (v5 + Kimi-extra rows)
-        "v6b": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v6b",  # v6 Bravo: v5c's config on mix-v6b (v5 + gpt-oss-120b rows)
-        "v7": "roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v7"}  # v7 Alpha: v6b's config on mix-v7 (maths high only + hard-extra rows)
+RUNS = {"v2": "charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2",   # clear data; the repo without -v2 holds run 6b131b7a, which never trained the analysis
+        "v3": "charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v3",   # clear + general rows, router only, lr 5e-5 (DECISION_LOG 5 Dec)
+        "v4": "charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v4",   # v3's config on the mix-v4 data (legal rows, low-effort general rows)
+        "v5a": "charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5a",  # mix-v5, router frozen, attention-only LoRA, lr 5e-5
+        "v5b": "charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5b",  # mix-v5, router frozen, attention + experts, lr 2e-5
+        "v5c": "charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c",  # v4's config on the mix-v5 data
+        "v6": "charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v6",  # v5c's config on mix-v6 (v5 + Kimi-extra rows)
+        "v6b": "charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v6b",  # v6 Bravo: v5c's config on mix-v6b (v5 + gpt-oss-120b rows)
+        "v7": "charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v7"}  # v7 Alpha: v6b's config on mix-v7 (maths high only + hard-extra rows)
 REPO = RUNS["v2"]   # set from --run in main()
-BASE = "roger33303/gpt-oss-20b-BF16"   # our bf16 export of the base training decodes (Train/SFT/export_base.py); MXFP4 experts cannot take the LoRA
+BASE = "charlie-halo/gpt-oss-20b-BF16"   # our bf16 export of the base training decodes (Train/SFT/export_base.py); MXFP4 experts cannot take the LoRA
 HALO_MERGE = "/workspace/scripts/after_training/merge_peft_adapters.py"   # Halo image, PYTHONPATH=/workspace
 WORK = Path("/tmp/eval")
 PORT = 8000

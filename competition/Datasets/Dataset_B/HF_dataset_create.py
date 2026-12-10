@@ -16,11 +16,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "dataset_b.jsonl"
 FROZEN_SHA = "d6010b592d3364d16c6b44f1b0e04cf14a5b4cba5a831638e82bb0c4da5510cc"   # the frozen 1,016 cases
-REPO_ID = "roger33303/halo-eu-ai-act-gap-cases"
+REPO_ID = "charlie-halo/halo-eu-ai-act-gap-cases"
 VERSION = "1.0.0"
 SEED = 3333
 SPLITS = ("train", "eval", "test")
-RULEBOOK = "roger33303/eu-ai-act-rulebook"
+RULEBOOK = "charlie-halo/eu-ai-act-rulebook"
 ENV = HERE.parents[2] / ".env"
 
 YAML = """---
@@ -185,7 +185,7 @@ def hf_token():
 
 
 TEST_NOTE = ("- No `test` split here: it held teacher answers on the test split of "
-             "[roger33303/halo-eu-ai-act-gap-cases](https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-cases) "
+             "[charlie-halo/halo-eu-ai-act-gap-cases](https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-cases) "
              "and was removed on 8 Dec 2026 so that no training repo carries eval cases. No training run read it.")
 
 
@@ -204,8 +204,8 @@ def drop_test(files):
 
 HALO = "https://github.com/whitecircle/halo"
 HALO_NOTE = ("> Part of our White Circle Halo Competition entry (track `ft-gpt-oss`), whose models are fine-tuned with "
-             f"[Halo]({HALO}). Writeup: [roger33303/charlie-eu-ai-act-gap-auditor]"
-             "(https://huggingface.co/spaces/roger33303/charlie-eu-ai-act-gap-auditor).")
+             f"[Halo]({HALO}). Writeup: [charlie-halo/charlie-eu-ai-act-gap-auditor]"
+             "(https://huggingface.co/spaces/charlie-halo/charlie-eu-ai-act-gap-auditor).")
 
 
 def add_halo_note(files):

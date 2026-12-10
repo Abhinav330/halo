@@ -103,7 +103,7 @@ API keys (Nebius, OpenRouter, Modal, White Circle, Hugging Face, ...) go in `.en
 Dataset A is built by `Datasets/Dataset_A/dataset_builder.py` from a saved copy of the
 [AI Act Explorer](https://artificialintelligenceact.eu/ai-act-explorer/) page. It uses only the Python standard library.
 The frozen version is **v2.0.0**, also published on Hugging Face (tag `v2.0.0`):
-<https://huggingface.co/datasets/roger33303/eu-ai-act-rulebook>.
+<https://huggingface.co/datasets/charlie-halo/eu-ai-act-rulebook>.
 
 **Check that the committed dataset reproduces exactly** (works offline, uses the saved snapshot):
 

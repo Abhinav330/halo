@@ -1,7 +1,7 @@
 # Publishing agent trajectories: terms and checklist
 
 For anyone on the team, and their AI agent, who adds Claude Code (or other agent) session logs to the public
-trajectory dataset `roger33303/halo-charlie-trajectories`. The team lead's sessions are already there (scrubbed
+trajectory dataset `charlie-halo/halo-charlie-trajectories`. The team lead's sessions are already there (scrubbed
 9 Dec). Do these steps for your own sessions, in order. Not legal advice: a summary of the terms as read on 9 Dec 2026.
 
 ## 1. Which Anthropic terms apply to you

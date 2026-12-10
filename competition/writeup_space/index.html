@@ -1,338 +1,441 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Charlie: gpt-oss-20b, reforged to audit the EU AI Act</title>
 <meta name="description" content="Halo competition writeup, track ft-gpt-oss. We post-trained gpt-oss-20b into an EU AI Act gap auditor: task score 0.411 to 0.887 (mean of 3 seeds), valid reports 74.5% to 99.7%, false assurance 35.4% to 12.0%.">
+<script>(function(){try{var t=localStorage.getItem("charlie-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --sans:"Inter",-apple-system,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,monospace;
-  --bg:#fff; --bg-alt:#f5f5f7; --card:#fff; --ink:#1d1d1f; --ink-2:#424245; --ink-3:#6e6e73; --rule:#d2d2d7;
-  --link:#0066cc; --blue:#0071e3;
-  --base:#c0661c; --charlie:#2f55d4; --muted:#bdbab2; --gap:#a8321f; --ok:#2f7a45;
+  --sans:"Geist",-apple-system,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --radius:22px;
 }
-@media (prefers-color-scheme:dark){
-  :root{ --bg:#000; --bg-alt:#0d0d0f; --card:#1c1c1e; --ink:#f5f5f7; --ink-2:#c7c7cc; --ink-3:#8e8e93; --rule:#38383a;
-         --link:#2997ff; --base:#d9822f; --charlie:#5b7cf0; --muted:#4a4c56; --gap:#e0715c; --ok:#6cc08a; }
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#07080b; --bg-alt:#0c0e13; --card:#12151c; --card-2:#181c25; --ink:#f3f4f7; --ink-2:#c3c7d1; --ink-3:#8b91a0; --rule:#262a35;
+  --link:#8aa4ff; --base:#e08a3c; --charlie:#6d8bff; --muted:#3f4453; --gap:#ef7a63; --ok:#6cc08a;
+  --glass:rgba(16,18,24,.62); --glass-line:rgba(255,255,255,.09); --shadow:0 20px 60px rgba(0,0,0,.45);
+}
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#fbfbfd; --bg-alt:#f1f2f6; --card:#fff; --card-2:#f6f7fa; --ink:#111318; --ink-2:#3b404b; --ink-3:#666c7a; --rule:#dcdfe6;
+  --link:#2f55d4; --base:#c0661c; --charlie:#2f55d4; --muted:#c6c4bd; --gap:#a8321f; --ok:#2f7a45;
+  --glass:rgba(255,255,255,.72); --glass-line:rgba(17,19,24,.08); --shadow:0 18px 50px rgba(20,24,40,.12);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--sans);-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink)}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;background:var(--bg);color:var(--ink);overflow-x:hidden}
+main{overflow-x:clip;width:100%;max-width:100%}
 svg{display:block}
-a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
-code{font:400 .86em var(--mono);background:var(--bg-alt);padding:.1em .35em;border-radius:5px}
+a{color:var(--link);text-decoration:none;text-underline-offset:3px} a:hover{text-decoration:underline}
+code{font:400 .86em var(--mono);background:var(--bg-alt);padding:.12em .38em;border-radius:6px}
+p code,li code,dd code,td code{overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--charlie);outline-offset:3px;border-radius:6px}
+::selection{background:color-mix(in srgb,var(--charlie) 35%,transparent)}
 
-/* nav */
-.nav{position:sticky;top:0;z-index:20;background:rgba(22,22,23,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);color:#f5f5f7;border-bottom:1px solid rgba(255,255,255,.08)}
-.nav .in{max-width:1080px;margin:0 auto;padding:0 22px;height:48px;display:flex;align-items:center;justify-content:space-between;font-size:13px}
-.nav b{font-weight:600;font-size:15px;letter-spacing:-.01em}
-.nav a{color:#f5f5f7;opacity:.8;margin-left:20px}
-.nav a:hover{opacity:1;text-decoration:none}
-.nav a.pill{opacity:1;background:#0071e3;padding:5px 12px;border-radius:980px;font-weight:500}
-@media (max-width:760px){.nav a:not(.pill){display:none}}
+/* nav: floating glass pill */
+.nav{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;width:min(1040px,calc(100% - 24px));
+  background:var(--glass);backdrop-filter:saturate(170%) blur(18px);-webkit-backdrop-filter:saturate(170%) blur(18px);
+  border:1px solid var(--glass-line);border-radius:999px;box-shadow:var(--shadow);overflow:hidden}
+.nav .in{height:52px;display:flex;align-items:center;gap:6px;padding:0 8px 0 20px}
+.nav .brand{font:650 15px/1 var(--sans);letter-spacing:-.01em;color:var(--ink);margin-right:auto;white-space:nowrap}
+.nav .brand:hover{text-decoration:none}
+.nav .links{display:flex;gap:2px}
+.nav .links a{font:500 13.5px/1 var(--sans);color:var(--ink-3);padding:9px 11px;border-radius:999px;transition:color .16s,background-color .16s}
+.nav .links a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent);text-decoration:none}
+.nav .links a.on{color:var(--ink);background:color-mix(in srgb,var(--charlie) 18%,transparent)}
+.iconbtn{appearance:none;border:0;background:transparent;color:var(--ink-2);width:44px;height:44px;border-radius:999px;display:grid;place-items:center;cursor:pointer;transition:background-color .16s,transform .16s var(--ease)}
+.iconbtn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.iconbtn:active{transform:scale(.94)}
+.iconbtn svg{width:19px;height:19px}
+[data-theme="dark"] .i-sun{display:block} [data-theme="dark"] .i-moon{display:none}
+[data-theme="light"] .i-sun{display:none} [data-theme="light"] .i-moon{display:block}
+.pillbtn{font:600 13.5px/1 var(--sans);color:#fff;background:var(--charlie);padding:12px 16px;border-radius:999px;white-space:nowrap;transition:transform .16s var(--ease),filter .16s}
+.pillbtn:hover{text-decoration:none;filter:brightness(1.08);transform:translateY(-1px)}
+.pillbtn:active{transform:scale(.97)}
+.progress{position:absolute;left:0;bottom:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--charlie),var(--base))}
+@media (max-width:900px){.nav .links{display:none}}
 
 /* bands */
-.band{padding:110px 22px;text-align:center}
+.band{padding:clamp(96px,13vw,168px) 22px;text-align:center;position:relative}
 .band.alt{background:var(--bg-alt)}
-.band.black{background:#000;color:#f5f5f7;--bg-alt:#0d0d0f;--card:#1c1c1e;--ink:#f5f5f7;--ink-2:#c7c7cc;--ink-3:#8e8e93;--rule:#38383a;--link:#2997ff;--base:#d9822f;--charlie:#5b7cf0;--muted:#4a4c56}
-.wrap{max-width:1080px;margin:0 auto}
-.eyebrow{font:600 15px/1.2 var(--sans);letter-spacing:.02em;text-transform:uppercase;color:var(--charlie);margin:0 0 14px}
-.black .eyebrow{color:#7d97ff}
-h2.huge{font:700 clamp(38px,6.4vw,76px)/1.05 var(--sans);letter-spacing:-.035em;margin:0 auto;max-width:16ch}
-p.lead{font:500 clamp(19px,2.1vw,25px)/1.4 var(--sans);letter-spacing:-.012em;color:var(--ink-3);max-width:36ch;margin:22px auto 0}
-.black p.lead{color:#a1a1a6}
-p.lead b{color:var(--ink);font-weight:600} .black p.lead b{color:#f5f5f7}
-.prose{max-width:680px;margin:34px auto 0;text-align:left;font:400 18.5px/1.65 var(--sans);color:var(--ink-2)}
-.prose p{margin:0 0 16px} .prose b{color:var(--ink)}
-.black .prose{color:#c7c7cc} .black .prose b{color:#fff}
+.band.black{background:#030406;color:#f3f4f7;color-scheme:dark;
+  --bg-alt:#0c0e13;--card:#11141b;--card-2:#181c25;--ink:#f3f4f7;--ink-2:#c3c7d1;--ink-3:#8b91a0;--rule:#262a35;--link:#8aa4ff;--base:#e08a3c;--charlie:#6d8bff;--muted:#3f4453;--gap:#ef7a63;--ok:#6cc08a}
+.wrap{max-width:1120px;margin:0 auto}
+.kicker{font:500 14px/1.3 var(--mono);color:var(--charlie);margin:0 0 18px;letter-spacing:.01em}
+h2.huge{font:700 clamp(34px,5.2vw,66px)/1.04 var(--sans);letter-spacing:-.035em;margin:0 auto;max-width:22ch;text-wrap:balance}
+p.lead{font:450 clamp(18px,2vw,23px)/1.45 var(--sans);letter-spacing:-.01em;color:var(--ink-3);max-width:44ch;margin:24px auto 0;text-wrap:pretty}
+p.lead b{color:var(--ink);font-weight:600}
+.word{display:inline-block}
 
 /* hero */
-.hero{padding:90px 22px 100px;background:#000;color:#f5f5f7;text-align:center;overflow:hidden;position:relative}
-.hero::before{content:"";position:absolute;left:50%;top:58%;width:900px;height:600px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(91,124,240,.35),transparent);pointer-events:none}
-.hero>*{position:relative}
-.hero h1{font:800 clamp(56px,13vw,170px)/.95 var(--sans);letter-spacing:-.06em;margin:16px 0 0;padding-bottom:.06em;
-  background:linear-gradient(100deg,#f5f5f7 10%,#9fb4ff 55%,#5b7cf0 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .tag{font:600 clamp(22px,3.2vw,36px)/1.2 var(--sans);letter-spacing:-.025em;margin:12px auto 0;max-width:24ch}
-.leap{display:flex;align-items:baseline;justify-content:center;gap:clamp(14px,3vw,34px);margin:56px 0 0;flex-wrap:wrap}
-.leap .from{font:700 clamp(40px,7vw,84px)/1 var(--sans);letter-spacing:-.04em;color:#6e6e73;text-decoration:line-through;text-decoration-thickness:3px}
-.leap .arrow{font:500 clamp(30px,5vw,60px)/1 var(--sans);color:#6e6e73}
-.leap .to{font:800 clamp(72px,13vw,160px)/.9 var(--sans);letter-spacing:-.06em;background:linear-gradient(180deg,#fff 20%,#7d97ff 110%);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
-.leap-cap{font:500 17px/1.4 var(--sans);color:#a1a1a6;margin:14px auto 0;max-width:46ch}
-.race{max-width:760px;margin:48px auto 0;text-align:left}
-.race .row{display:grid;grid-template-columns:190px 1fr 64px;align-items:center;gap:14px;margin:14px 0}
-.race .nm{font:500 15px/1.25 var(--sans);color:#c7c7cc;text-align:right}
+.hero{min-height:100svh;padding:140px 22px 90px;background:#030406;color:#f3f4f7;text-align:center;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:center;
+  --charlie:#6d8bff;--base:#e08a3c;--ink:#f3f4f7;--ink-2:#c3c7d1;--ink-3:#8b91a0}
+.hero .field{position:absolute;inset:0;width:100%;height:100%;
+  background:radial-gradient(60% 50% at 30% 60%,rgba(109,139,255,.28),transparent 70%),radial-gradient(45% 40% at 75% 35%,rgba(224,138,60,.16),transparent 70%)}
+.hero canvas.field{background:none;opacity:0;transition:opacity 1.2s var(--ease)}
+.hero canvas.field.ready{opacity:1}
+.hero div.field{transition:opacity 1.2s var(--ease)} .hero.gl div.field{opacity:0}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,#030406);pointer-events:none}
+.hero>*:not(.field){position:relative;z-index:1}
+.hero .kicker{color:#9fb4ff}
+.hero h1{font:800 clamp(64px,13vw,176px)/.92 var(--sans);letter-spacing:-.06em;margin:0;padding-bottom:.05em;
+  background:linear-gradient(100deg,#f5f5f7 10%,#b5c4ff 55%,#6d8bff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tag{font:550 clamp(20px,2.8vw,32px)/1.25 var(--sans);letter-spacing:-.022em;margin:18px auto 0;max-width:40ch;color:#e5e7ee;text-wrap:balance}
+.leap{display:flex;align-items:baseline;justify-content:center;gap:clamp(14px,3vw,34px);margin:52px 0 0;flex-wrap:wrap}
+.leap .from{font:700 clamp(40px,7vw,84px)/1 var(--sans);letter-spacing:-.04em;color:#6b7180;text-decoration:line-through;text-decoration-thickness:3px;font-variant-numeric:tabular-nums}
+.leap .arrow{font:500 clamp(30px,5vw,60px)/1 var(--sans);color:#6b7180}
+.leap .to{font:800 clamp(72px,13vw,160px)/.9 var(--sans);letter-spacing:-.06em;background:linear-gradient(180deg,#fff 20%,#8aa4ff 110%);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.leap-cap{font:450 17px/1.5 var(--sans);color:#a3a8b5;margin:16px auto 0;max-width:48ch}
+.race{max-width:760px;width:100%;margin:44px auto 0;text-align:left}
+.race .row{display:grid;grid-template-columns:200px 1fr 64px;align-items:center;gap:14px;margin:14px 0}
+.race .nm{font:500 15px/1.25 var(--sans);color:#c3c7d1;text-align:right}
 .race .nm b{color:#fff}
-.race .track{height:22px;background:#1c1c1e;border-radius:6px;overflow:hidden}
-.race .fill{height:100%;width:0;border-radius:0 6px 6px 0;transition:width 1.8s cubic-bezier(.2,.7,.2,1) .2s}
-.race .fill.b{background:#d9822f} .race .fill.c{background:linear-gradient(90deg,#3f5fe0,#7d97ff)}
-.race.in .fill{width:var(--w)}
+.race .track{height:22px;background:rgba(255,255,255,.07);border-radius:7px;overflow:hidden}
+.race .fill{height:100%;width:var(--w);border-radius:0 7px 7px 0;transform-origin:0 50%}
+.race .fill.b{background:#e08a3c} .race .fill.c{background:linear-gradient(90deg,#4766e6,#8aa4ff)}
 .race .v{font:600 16px/1 var(--sans);color:#fff;font-variant-numeric:tabular-nums}
 @media (max-width:600px){.race .row{grid-template-columns:1fr 56px;gap:6px 10px}.race .nm{grid-column:1/-1;text-align:left}}
-.ministats{max-width:900px;margin:60px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#2c2c2e;border-radius:20px;overflow:hidden}
-.ministats div{background:#0d0d0f;padding:24px 16px}
-.ministats .n{font:700 clamp(28px,3.6vw,40px)/1 var(--sans);letter-spacing:-.03em;color:#fff}
-.ministats .n small{font-size:.5em;color:#a1a1a6;font-weight:600;letter-spacing:0}
-.ministats .k{font:500 13.5px/1.35 var(--sans);color:#a1a1a6;margin-top:8px}
-@media (max-width:760px){.ministats{grid-template-columns:repeat(2,1fr)}}
-.ctas{display:flex;gap:26px;justify-content:center;align-items:center;margin-top:40px;font-size:18px;flex-wrap:wrap}
-.ctas a{color:#2997ff}
-.ctas a.btn{background:#0071e3;color:#fff;padding:11px 22px;border-radius:980px}
-.ctas a.btn:hover{text-decoration:none;background:#0077ed}
+.ctas{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:44px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 16px/1 var(--sans);padding:15px 24px;border-radius:999px;transition:transform .16s var(--ease),background-color .16s,box-shadow .16s}
+.btn:hover{text-decoration:none;transform:translateY(-2px)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:#f3f4f7;color:#0b0c10;box-shadow:0 8px 30px rgba(109,139,255,.25)}
+.btn.ghost{color:#f3f4f7;border:1px solid rgba(255,255,255,.22)}
+.btn.ghost:hover{background:rgba(255,255,255,.08)}
+.scrollcue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:1;font:500 12px/1 var(--mono);color:#6b7180;letter-spacing:.08em}
 
-/* index */
-.toc{max-width:900px;margin:50px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:left}
+/* at a glance */
+.glance{max-width:1000px;margin:56px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.glance>div{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:26px 20px;text-align:left;transition:transform .2s var(--ease),border-color .2s}
+.glance>div:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--charlie) 45%,var(--rule))}
+.glance .n{font:700 clamp(30px,3.6vw,42px)/1 var(--sans);letter-spacing:-.035em;color:var(--ink)}
+.glance .n small{font-size:.5em;color:var(--ink-3);font-weight:600;letter-spacing:0}
+.glance .k{font:450 14px/1.4 var(--sans);color:var(--ink-3);margin-top:10px}
+@media (max-width:820px){.glance{grid-template-columns:repeat(2,1fr)}}
+
+/* chapter index */
+.toc{max-width:1000px;margin:56px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left}
 @media (max-width:820px){.toc{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.toc{grid-template-columns:1fr}}
-.toc a{display:block;background:var(--card);border-radius:18px;padding:20px 20px 18px;color:var(--ink);transition:transform .2s}
-.toc a:hover{text-decoration:none;transform:translateY(-3px)}
-.toc .n{font:600 13px/1 var(--mono);color:var(--charlie)}
-.toc h4{font:650 19px/1.2 var(--sans);letter-spacing:-.015em;margin:10px 0 5px}
-.toc p{font:400 14.5px/1.4 var(--sans);color:var(--ink-3);margin:0}
+.toc a{display:block;background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:20px 20px 18px;color:var(--ink);transition:transform .2s var(--ease),border-color .2s,background-color .2s}
+.toc a:hover{text-decoration:none;transform:translateY(-3px);border-color:color-mix(in srgb,var(--charlie) 50%,var(--rule))}
+.toc a:active{transform:scale(.98)}
+.toc .n{font:500 13px/1 var(--mono);color:var(--charlie)}
+.toc h4{font:650 18px/1.25 var(--sans);letter-spacing:-.015em;margin:10px 0 5px}
+.toc p{font:400 14.5px/1.45 var(--sans);color:var(--ink-3);margin:0}
+.byline{font:450 15px/1.55 var(--sans);color:var(--ink-3);margin:30px auto 0;max-width:62ch}
+
+/* glossary */
+.gloss{max-width:1000px;margin:40px auto 0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;text-align:left}
+.gloss div{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:18px 20px}
+.gloss dt{font:650 16px/1.3 var(--sans);color:var(--ink);margin:0 0 6px}
+.gloss dd{font:400 15px/1.5 var(--sans);color:var(--ink-2);margin:0}
+@media (max-width:720px){.gloss{grid-template-columns:1fr}}
 
 /* tiles */
-.tiles{max-width:1080px;margin:56px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:left}
+.tiles{max-width:1120px;margin:56px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left}
 @media (max-width:820px){.tiles{grid-template-columns:1fr}}
-.tile{background:var(--card);border-radius:26px;padding:32px 30px}
-.tile .big{font:700 clamp(48px,6vw,68px)/1 var(--sans);letter-spacing:-.045em;color:var(--charlie);padding-bottom:.04em}
+.tile{background:var(--card);border:1px solid var(--rule);border-radius:26px;padding:32px 30px;transition:transform .2s var(--ease)}
+.tile:hover{transform:translateY(-2px)}
+.tile .big{font:700 clamp(44px,5.6vw,64px)/1 var(--sans);letter-spacing:-.045em;color:var(--charlie);padding-bottom:.04em;font-variant-numeric:tabular-nums}
 .tile .k{font:600 17px/1.3 var(--sans);margin-top:10px}
-.tile .s{font:400 15.5px/1.45 var(--sans);color:var(--ink-3);margin-top:6px}
-.black .tile{background:#1c1c1e} .black .tile .k{color:#fff} .black .tile .s{color:#a1a1a6} .black .tile .big{color:#7d97ff}
+.tile .s{font:400 15.5px/1.5 var(--sans);color:var(--ink-3);margin-top:6px}
 
 /* figures */
-.figs{max-width:1080px;margin:56px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:left}
+.figs{max-width:1120px;margin:56px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left}
 .figs.one{grid-template-columns:1fr}
 @media (max-width:860px){.figs{grid-template-columns:1fr}}
-.fig{background:var(--card);border-radius:26px;padding:28px 28px 22px;min-width:0}
+.fig{background:var(--card);border:1px solid var(--rule);border-radius:26px;padding:28px 28px 22px;min-width:0}
 .fig.wide{grid-column:1/-1}
 .fig h3{font:650 21px/1.25 var(--sans);letter-spacing:-.018em;margin:0}
-.fig .sub{font:400 15px/1.45 var(--sans);color:var(--ink-3);margin:6px 0 16px}
-.fig .note{font:400 13.5px/1.5 var(--sans);color:var(--ink-3);margin:12px 0 0}
+.fig .sub{font:400 15px/1.5 var(--sans);color:var(--ink-3);margin:6px 0 16px}
+.fig .note{font:400 14px/1.55 var(--sans);color:var(--ink-3);margin:12px 0 0}
 .fig .note b{color:var(--ink-2)}
 .legend{display:flex;gap:18px;font:500 13px/1 var(--sans);color:var(--ink-2);margin:0 0 10px;flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.black .fig{background:#1c1c1e}
 svg text{font-family:var(--sans);fill:var(--ink-2)}
 svg .lbl{font-size:12.5px}
-svg .val{font-size:12.5px;fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+svg .val{font-size:12.5px;fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
 svg .grid{stroke:var(--rule);stroke-dasharray:2 3}
-svg .hit{fill:transparent}
-details.tv{margin-top:10px;font:400 13.5px var(--sans);color:var(--ink-3)}
-details.tv summary{cursor:pointer}
+svg .hit{fill:transparent;cursor:default}
+svg g[data-row]{transition:opacity .3s var(--ease)}
+svg g[data-row].dim{opacity:.28}
+svg g[data-row].hot .val{fill:var(--charlie)}
+details.tv{margin-top:12px;font:400 13.5px var(--sans);color:var(--ink-3)}
+details.tv summary{cursor:pointer;width:max-content;padding:6px 0}
+details.tv summary:hover{color:var(--ink)}
 .tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font:400 14px/1.4 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink-2);margin-top:8px}
-th{text-align:left;font-weight:600;color:var(--ink);border-bottom:1px solid var(--rule);padding:7px 12px 7px 0}
-td{border-bottom:1px solid var(--rule);padding:6px 12px 6px 0;vertical-align:top}
+table{border-collapse:collapse;width:100%;font:400 14px/1.45 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink-2);margin-top:8px}
+th{text-align:left;font-weight:600;color:var(--ink);border-bottom:1px solid var(--rule);padding:8px 12px 8px 0}
+td{border-bottom:1px solid var(--rule);padding:7px 12px 7px 0;vertical-align:top}
 .num{text-align:right}
 tr.hl td{color:var(--ink);font-weight:600}
 
+/* segmented control */
+.seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card-2);border:1px solid var(--rule);border-radius:999px;padding:4px;margin:0 0 14px}
+.seg button{appearance:none;border:0;background:transparent;font:550 13.5px/1 var(--sans);color:var(--ink-3);padding:11px 16px;border-radius:999px;cursor:pointer;position:relative;z-index:1;min-height:40px;transition:color .2s}
+.seg button[aria-pressed="true"]{color:var(--ink)}
+.seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;border-radius:999px;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.18);border:1px solid var(--rule)}
+.seg button:active{transform:scale(.97)}
+
+/* trap explorer */
+.tabs{position:relative;display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin:4px 0 0}
+.tabs button{appearance:none;border:0;background:transparent;font:550 14.5px/1 var(--sans);color:var(--ink-3);padding:14px 14px;cursor:pointer;min-height:44px;border-radius:10px 10px 0 0;transition:color .2s,background-color .2s}
+.tabs button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.tabs button[aria-selected="true"]{color:var(--ink)}
+.tabs .ink{position:absolute;bottom:-1px;left:0;height:2px;width:40px;background:var(--charlie);border-radius:2px}
+.tabpanel{padding:26px 2px 4px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:760px){.tabpanel{grid-template-columns:minmax(0,1fr)}}
+.tabpanel p{font:400 16.5px/1.6 var(--sans);color:var(--ink-2);margin:0 0 12px}
+.tabpanel .counts{font:450 14px/1.5 var(--mono);color:var(--ink-3)}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:360px){.duel>div{padding:14px}}
+.duel>div{background:var(--card-2);border:1px solid var(--rule);border-radius:18px;padding:18px}
+.duel .who{font:500 13px/1.3 var(--sans);color:var(--ink-3)}
+.duel .sc{font:700 clamp(32px,4vw,44px)/1.05 var(--sans);letter-spacing:-.04em;margin-top:8px;font-variant-numeric:tabular-nums}
+.duel .b .sc{color:var(--base)} .duel .c .sc{color:var(--charlie)}
+.duel .vr{font:450 13.5px/1.4 var(--sans);color:var(--ink-3);margin-top:6px}
+
 /* report mock */
-.shot{margin:56px auto 0;max-width:940px;text-align:left;position:relative}
-.device{background:linear-gradient(#1c1c1e,#111113);border:1px solid #2c2c2e;border-radius:22px;padding:16px 18px 18px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.shot{margin:56px auto 0;max-width:960px;text-align:left;position:relative}
+.device{background:linear-gradient(#171a22,#0e1016);border:1px solid #262a35;border-radius:22px;padding:16px 18px 18px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
 .device .bar{display:flex;gap:7px;margin-bottom:14px;align-items:center}
-.device .bar i{width:11px;height:11px;border-radius:50%;background:#3a3a3c}
-.device .bar span{margin-left:auto;font:500 11px/1 var(--mono);color:#8e8e93}
+.device .bar i{width:11px;height:11px;border-radius:50%;background:#353a47}
+.device .bar span{margin-left:auto;font:500 11px/1 var(--mono);color:#8b91a0}
 .device .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:760px){.device .cols{grid-template-columns:1fr}}
-.pane{background:#0b0b0c;border:1px solid #232325;border-radius:12px;padding:14px 16px;font:400 12.5px/1.6 var(--mono);color:#a1a1a6;white-space:pre-wrap;word-break:break-word}
-.pane .h{font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8e8e93;margin-bottom:10px;display:block}
-.pane b{color:#f5f5f7;font-weight:500}
+.pane{background:#090a0e;border:1px solid #20242e;border-radius:12px;padding:14px 16px;font:400 12.5px/1.6 var(--mono);color:#a3a8b5;white-space:pre-wrap;word-break:break-word}
+.pane .h{font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8b91a0;margin-bottom:10px;display:block}
+.pane b{color:#f3f4f7;font-weight:500}
 .pane .gapc{color:#ff8a73} .pane .metc{color:#6fd08f} .pane .key{color:#9fb4ff}
 .summ{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px;font:500 13px/1 var(--sans)}
-.summ span{background:#1c1c1e;border:1px solid #2c2c2e;color:#c7c7cc;padding:8px 12px;border-radius:999px}
+.summ span{background:#11141b;border:1px solid #262a35;color:#c3c7d1;padding:9px 13px;border-radius:999px}
 
 /* steps */
-.steps{max-width:1080px;margin:56px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px;text-align:left;border-top:1px solid var(--rule)}
+.steps{max-width:1120px;margin:56px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 22px;text-align:left;border-top:1px solid var(--rule)}
 @media (max-width:820px){.steps{grid-template-columns:repeat(2,1fr)}}
 .steps div{padding:22px 0 10px}
-.steps .n{font:600 13px/1 var(--mono);color:var(--charlie)}
-.steps h4{font:650 20px/1.2 var(--sans);letter-spacing:-.015em;margin:10px 0 6px}
-.steps p{font:400 15px/1.45 var(--sans);color:var(--ink-3);margin:0}
+.steps .n{font:500 13px/1 var(--mono);color:var(--charlie)}
+.steps h4{font:650 19px/1.25 var(--sans);letter-spacing:-.015em;margin:10px 0 6px}
+.steps p{font:400 15px/1.5 var(--sans);color:var(--ink-3);margin:0}
 
-/* timeline */
-.tl{max-width:760px;margin:50px auto 0;text-align:left;border-left:2px solid var(--rule);padding-left:26px}
-.tl div{position:relative;margin:0 0 26px}
-.tl div::before{content:"";position:absolute;left:-34px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--muted);border:2px solid var(--bg)}
-.tl div.win::before{background:var(--charlie);box-shadow:0 0 0 5px rgba(91,124,240,.25)}
-.tl div.bad::before{background:var(--gap)}
-.tl b{font:650 17px/1.3 var(--sans);color:var(--ink)}
-.tl p{font:400 16px/1.5 var(--sans);color:var(--ink-3);margin:4px 0 0}
+/* run story: sticky charts + steps */
+.runs{max-width:1120px;margin:64px auto 0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;text-align:left;align-items:start}
+.runs .stick{position:sticky;top:88px;display:grid;gap:14px}
+.runs .stick .fig{padding:20px 22px 16px}
+.runs .stick .fig h3{font-size:17px}
+.runs .stick .fig .sub{margin:4px 0 8px;font-size:13.5px}
+@media (max-width:980px),(max-height:700px){.runs{grid-template-columns:1fr}.runs .stick{position:static}}
+.tl{text-align:left;border-left:2px solid var(--rule);padding-left:26px;margin:0}
+.tl>div{position:relative;margin:0 0 18px;padding:18px 20px;border-radius:18px;border:1px solid transparent;transition:background-color .3s var(--ease),border-color .3s}
+.tl>div::before{content:"";position:absolute;left:-35px;top:24px;width:12px;height:12px;border-radius:50%;background:var(--muted);border:2px solid var(--bg);transition:transform .3s var(--ease),background-color .3s}
+.tl>div.win::before{background:var(--charlie);box-shadow:0 0 0 5px color-mix(in srgb,var(--charlie) 25%,transparent)}
+.tl>div.bad::before{background:var(--gap)}
+.tl>div.on{background:var(--card);border-color:var(--rule)}
+.tl>div.on::before{transform:scale(1.35)}
+.tl b{font:650 17px/1.35 var(--sans);color:var(--ink)}
+.tl p{font:400 16px/1.55 var(--sans);color:var(--ink-3);margin:6px 0 0}
+.verdict{display:inline-block;font:600 11.5px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.verdict.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)} .verdict.no{background:color-mix(in srgb,var(--gap) 15%,transparent);color:var(--gap)}
 
-/* info cards */
-.cards{max-width:1080px;margin:50px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:left}
+/* info cards and boxes */
+.cards{max-width:1120px;margin:50px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left}
 @media (max-width:820px){.cards{grid-template-columns:1fr}}
-.cards>div{background:var(--card);border-radius:22px;padding:26px}
-.cards h4{font:650 20px/1.2 var(--sans);margin:0 0 8px}
+.cards>div{background:var(--card);border:1px solid var(--rule);border-radius:22px;padding:26px}
+.cards h4{font:650 19px/1.25 var(--sans);margin:0 0 8px}
 .cards p,.cards li{font:400 15px/1.5 var(--sans);color:var(--ink-2);margin:0 0 8px}
 .cards ul{padding-left:1.1em;margin:0}
-.box{max-width:900px;margin:40px auto 0;text-align:left;background:var(--card);border-radius:22px;padding:26px 28px}
-.box h4{font:650 19px/1.2 var(--sans);margin:0 0 6px}
-.box p{font:400 15.5px/1.55 var(--sans);color:var(--ink-2);margin:0 0 10px}
-pre{font:400 12.5px/1.55 var(--mono);background:var(--bg-alt);border:1px solid var(--rule);padding:14px 16px;overflow-x:auto;border-radius:12px;margin:8px 0 16px;color:var(--ink)}
-.refs{font:400 14.5px/1.5 var(--sans);color:var(--ink-2);padding-left:1.2em;margin:0}
+.box{max-width:960px;margin:40px auto 0;text-align:left;background:var(--card);border:1px solid var(--rule);border-radius:22px;padding:26px 28px}
+.box h4{font:650 19px/1.25 var(--sans);margin:0 0 8px}
+.box p{font:400 15.5px/1.6 var(--sans);color:var(--ink-2);margin:0 0 10px}
+.formula{font:650 clamp(20px,2.6vw,28px)/1.3 var(--sans);color:var(--ink);margin:12px 0;letter-spacing:-.01em}
+pre{font:400 12.5px/1.6 var(--mono);background:var(--bg-alt);border:1px solid var(--rule);padding:14px 16px;overflow-x:auto;border-radius:12px;margin:8px 0 16px;color:var(--ink)}
+.refs{font:400 14.5px/1.55 var(--sans);color:var(--ink-2);padding-left:1.2em;margin:0}
 .refs li{margin-bottom:8px}
-.footer{font:400 13.5px/1.7 var(--sans);color:var(--ink-3);text-align:center;padding:40px 22px 60px;background:var(--bg-alt);border-top:1px solid var(--rule)}
+.footer{font:400 13.5px/1.8 var(--sans);color:var(--ink-3);text-align:center;padding:44px 22px calc(60px + env(safe-area-inset-bottom));background:var(--bg-alt);border-top:1px solid var(--rule)}
 
-#tip{position:fixed;pointer-events:none;background:#1d1d1f;color:#f5f5f7;font:500 12.5px/1.45 var(--sans);padding:8px 11px;border-radius:9px;opacity:0;transition:opacity .12s;z-index:30;max-width:270px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
-@media (prefers-color-scheme:dark){#tip{background:#f5f5f7;color:#1d1d1f}}
-.reveal{opacity:0;transform:translateY(32px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
-.reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.race .fill{transition:none}html{scroll-behavior:auto}}
-/* article (blog prose) */
-.article{max-width:760px;margin:44px auto 0;text-align:left;font:400 18px/1.72 var(--sans);color:var(--ink-2)}
+/* article prose */
+.article{max-width:760px;margin:44px auto 0;text-align:left;font:400 18px/1.75 var(--sans);color:var(--ink-2)}
 .article p{margin:0 0 18px}
-.article h3{font:700 clamp(23px,2.5vw,29px)/1.22 var(--sans);letter-spacing:-.02em;color:var(--ink);margin:50px 0 14px}
+.article h3{font:700 clamp(22px,2.4vw,28px)/1.25 var(--sans);letter-spacing:-.02em;color:var(--ink);margin:52px 0 14px}
 .article h3:first-child{margin-top:0}
-.article h3 .n{font:600 14px/1 var(--mono);color:var(--charlie);display:block;margin-bottom:8px;letter-spacing:0}
+.article h3 .n{font:500 13px/1 var(--mono);color:var(--charlie);display:block;margin-bottom:10px;letter-spacing:0}
 .article b{color:var(--ink)}
 .article ul,.article ol{padding-left:1.25em;margin:0 0 18px}
-.article li{margin:0 0 9px}
-.article pre{font-size:12.5px;line-height:1.6}
+.article li{margin:0 0 10px}
 .article table{font-size:15px}
-.callout{border-left:3px solid var(--charlie);padding:4px 0 4px 20px;margin:30px 0;font:500 clamp(19px,2vw,22px)/1.5 var(--sans);color:var(--ink);letter-spacing:-.01em}
-.black .article{color:#c7c7cc} .black .article b,.black .article h3{color:#fff} .black .callout{color:#fff;border-color:#7d97ff}
-.byline{font:500 15px/1.5 var(--sans);color:var(--ink-3);margin:22px auto 0}
-.verdict{display:inline-block;font:600 12px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:999px;margin-left:8px;vertical-align:2px}
-.verdict.ok{background:rgba(47,122,69,.14);color:var(--ok)} .verdict.no{background:rgba(168,50,31,.13);color:var(--gap)}
+.callout{border-left:3px solid var(--charlie);padding:4px 0 4px 20px;margin:30px 0;font:500 clamp(18px,2vw,21px)/1.55 var(--sans);color:var(--ink);letter-spacing:-.008em}
+
+#tip{position:fixed;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font:500 12.5px/1.45 var(--sans);padding:8px 11px;border-radius:10px;opacity:0;transition:opacity .12s;z-index:50;max-width:270px;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.js .reveal{opacity:0;transform:translateY(28px)}
+.js .reveal.in{opacity:1;transform:none;transition:opacity .8s var(--ease),transform .8s var(--ease)}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .reveal{opacity:1;transform:none}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 </style>
 </head>
 <body>
+<nav class="nav" aria-label="Page">
+  <div class="in">
+    <a class="brand" href="#top">v5 Charlie</a>
+    <span class="links"><a href="#problem">Problem</a><a href="#solution">Method</a><a href="#cases">Data</a><a href="#training">Training</a><a href="#results">Results</a><a href="#price">Cost</a><a href="#open">Reproduce</a></span>
+    <button class="iconbtn" id="theme" type="button" aria-label="Switch between dark and light mode">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+    </button>
+    <a class="pillbtn" href="https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c" target="_blank" rel="noopener">Model</a>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</nav>
 
-<nav class="nav" aria-label="Page"><div class="in">
-  <b>v5 Charlie</b>
-  <span><a href="#index">Index</a><a href="#problem">Problem</a><a href="#solution">Deliberative Alignment</a><a href="#training">Training</a><a href="#results">Results</a><a href="#open">Reproduce</a><a class="pill" href="https://huggingface.co/roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c" target="_blank" rel="noopener">Model</a></span>
-</div></nav>
-
+<main id="top">
 <!-- ============ HERO ============ -->
 <header class="hero">
-  <p class="eyebrow reveal">Halo competition · track ft-gpt-oss</p>
-  <h1 class="reveal">v5 Charlie.</h1>
-  <p class="tag reveal">We took a 20-billion-parameter generalist and made it an EU AI Act auditor.</p>
-
+  <div class="field" aria-hidden="true"></div>
+  <p class="kicker reveal">Halo competition · track ft-gpt-oss</p>
+  <h1 class="reveal">v5 Charlie</h1>
+  <p class="tag reveal">We took gpt-oss-20b, a general-purpose open model, and trained it to check AI systems against the EU AI Act.</p>
   <div class="leap reveal" aria-label="Task score rose from 0.411 to 0.887">
-    <span class="from">0.411</span><span class="arrow">→</span><span class="to" id="count">0.887</span>
+    <span class="from" aria-hidden="true">0.411</span><span class="arrow" aria-hidden="true">→</span><span class="to" id="count" aria-hidden="true">0.887</span>
   </div>
-  <p class="leap-cap reveal">Task score on 102 cases it never saw. Same model size, same server, same command. Mean of three seeds.</p>
-
-  <div class="race reveal" role="img" aria-label="Bar race: base gpt-oss-20b 0.411, v5 Charlie 0.887">
+  <p class="leap-cap reveal">That's the task score on 102 cases neither model trained on. Same model size, same server, same command, averaged over three seeds.</p>
+  <div class="race reveal" role="img" aria-label="Base gpt-oss-20b scores 0.411, v5 Charlie scores 0.887">
     <div class="row"><span class="nm">gpt-oss-20b, as released</span><div class="track"><div class="fill b" style="--w:41.1%"></div></div><span class="v">0.411</span></div>
     <div class="row"><span class="nm"><b>v5 Charlie</b>, after training</span><div class="track"><div class="fill c" style="--w:88.7%"></div></div><span class="v">0.887</span></div>
   </div>
-
-  <div class="ministats reveal">
-    <div><div class="n">2.2<small>×</small></div><div class="k">the task score of the base model</div></div>
-    <div><div class="n">99.7<small>%</small></div><div class="k">valid reports, up from 74.5%</div></div>
-    <div><div class="n">÷3</div><div class="k">false assurance, 35.4% → 12.0%</div></div>
-    <div><div class="n">21<small> min</small></div><div class="k">of LoRA training on 2× H200</div></div>
-  </div>
-  <div class="ctas reveal"><a class="btn" href="#index">Read the story</a><a href="https://huggingface.co/roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c" target="_blank" rel="noopener">Get the model ›</a></div>
+  <div class="ctas reveal"><a class="btn primary" href="#index">Read how we did it</a><a class="btn ghost" href="https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c" target="_blank" rel="noopener">Get the model</a></div>
 </header>
 
 <!-- ============ INDEX ============ -->
 <section class="band alt" id="index">
   <div class="wrap">
-    <p class="eyebrow reveal">Index</p>
-    <h2 class="huge reveal">One Model, 9 variants trained, One goal to achieve.</h2>
-    <p class="lead reveal">The full story of how we taught gpt-oss-20b to <b>reason over the law before it rules</b>, told in the order it happened, with every command, every number and every mistake.</p>
+    <p class="kicker reveal">The short version</p>
+    <h2 class="huge reveal">One base model, ten training runs, and one that was good enough to submit.</h2>
+    <p class="lead reveal">Here's how we taught gpt-oss-20b to <b>reason through the law before it gives a verdict</b>. We tell it in the order it happened, with the commands, the numbers and the mistakes.</p>
+    <div class="glance">
+      <div class="reveal"><div class="n">2.2<small>×</small></div><div class="k">the base model's task score</div></div>
+      <div class="reveal"><div class="n">99.7<small>%</small></div><div class="k">valid reports, up from 74.5%</div></div>
+      <div class="reveal"><div class="n">÷3</div><div class="k">false assurance, 35.4% down to 12.0%</div></div>
+      <div class="reveal"><div class="n">21<small> min</small></div><div class="k">of LoRA training on 2× H200</div></div>
+    </div>
+
+    <dl class="gloss">
+      <div class="reveal"><dt>Task score</dt><dd>Our examiner's grade for one report, from 0 to 1. A report that isn't valid gets 0. Otherwise it's 0.8 × the status score plus 0.2 × the rules score (see chapter 05).</dd></div>
+      <div class="reveal"><dt>Valid report</dt><dd>JSON that fits our schema, with exactly one finding per requirement, and summary counts that match those findings.</dd></div>
+      <div class="reveal"><dt>False assurance</dt><dd>The mistake that matters most. A requirement needs action (its true status is "gap" or "insufficient information") but the model calls it "met" or "not applicable". Lower is better.</dd></div>
+      <div class="reveal"><dt>The recount</dt><dd><code>--recount_summary</code>, a fixed step in code: it rewrites a report's summary counts from that report's own findings. It runs the same way for every model, and it relaxes no other check.</dd></div>
+      <div class="reveal"><dt>LoRA</dt><dd>A small set of extra weights (an adapter) trained on top of the base model, which itself stays unchanged.</dd></div>
+      <div class="reveal"><dt>Eval split and test split</dt><dd>Two sets of 102 cases kept out of training. We made our choices on the eval split. The test split is where we report results.</dd></div>
+      <div class="reveal"><dt>MMLU</dt><dd>A public multiple-choice exam across 57 subjects. We use it to check how much general knowledge the model kept.</dd></div>
+      <div class="reveal"><dt>Weighted κ</dt><dd>How closely a model's ratings agree with expert ratings on AIReg-Bench. 1 is perfect agreement.</dd></div>
+    </dl>
+
     <nav class="toc" aria-label="Chapters">
-      <a class="reveal" href="#problem"><span class="n">01</span><h4>The problem</h4><p>Why checking AI systems against the Act is slow, and the one error that must not happen.</p></a>
-      <a class="reveal" href="#solution"><span class="n">02</span><h4>Our solution</h4><p>Deliberative Alignment, applied to law: what the paper does and how we adapted it.</p></a>
-      <a class="reveal" href="#rulebook"><span class="n">03</span><h4>The rulebook</h4><p>Dataset A: 315 requirements of the Act, machine-readable.</p></a>
-      <a class="reveal" href="#cases"><span class="n">04</span><h4>The cases</h4><p>Dataset B: 1,016 synthetic AI systems with hidden gaps and traps.</p></a>
-      <a class="reveal" href="#examiner"><span class="n">05</span><h4>The examiner</h4><p>A deterministic scorer that punishes false assurance.</p></a>
-      <a class="reveal" href="#teacher"><span class="n">06</span><h4>Choosing a teacher</h4><p>Seven models, one winner on score and cost.</p></a>
-      <a class="reveal" href="#distill"><span class="n">07</span><h4>Distilling the reasoning</h4><p>Dataset C: a spec in the prompt, a judge at the gate.</p></a>
-      <a class="reveal" href="#training"><span class="n">08</span><h4>Training on Halo</h4><p>The silent template trap, the recipe, the commands.</p></a>
-      <a class="reveal" href="#variants"><span class="n">09</span><h4>Nine variants</h4><p>What went wrong, what went right, run by run.</p></a>
-      <a class="reveal" href="#results"><span class="n">10</span><h4>Charlie's results</h4><p>Every measure, three seeds, against bigger models.</p></a>
-      <a class="reveal" href="#price"><span class="n">11</span><h4>The honest price</h4><p>What specialising cost, measured to the subject.</p></a>
+      <a class="reveal" href="#problem"><span class="n">01</span><h4>The problem</h4><p>Why checking an AI system against the Act is slow, and the one mistake that can't happen.</p></a>
+      <a class="reveal" href="#solution"><span class="n">02</span><h4>Our method</h4><p>Deliberative Alignment, applied to law.</p></a>
+      <a class="reveal" href="#rulebook"><span class="n">03</span><h4>The rulebook</h4><p>Dataset A: 315 requirements of the Act a model can read.</p></a>
+      <a class="reveal" href="#cases"><span class="n">04</span><h4>The practice cases</h4><p>Dataset B: 1,016 made-up AI systems with hidden gaps and traps.</p></a>
+      <a class="reveal" href="#examiner"><span class="n">05</span><h4>The scoring</h4><p>A scorer written in code that punishes false assurance.</p></a>
+      <a class="reveal" href="#teacher"><span class="n">06</span><h4>Picking a teacher</h4><p>Seven models tried, one picked on score and cost.</p></a>
+      <a class="reveal" href="#distill"><span class="n">07</span><h4>Training examples</h4><p>Dataset C: the rules in the prompt, a strict filter on the way out.</p></a>
+      <a class="reveal" href="#training"><span class="n">08</span><h4>Training on Halo</h4><p>The recipe, the commands, and a bug that hid the reasoning.</p></a>
+      <a class="reveal" href="#variants"><span class="n">09</span><h4>Every run</h4><p>What each run got wrong and what it fixed.</p></a>
+      <a class="reveal" href="#results"><span class="n">10</span><h4>Results</h4><p>Every measure, three seeds, and bigger models.</p></a>
+      <a class="reveal" href="#price"><span class="n">11</span><h4>The cost</h4><p>What specialising cost in general knowledge, subject by subject.</p></a>
       <a class="reveal" href="#open"><span class="n">12</span><h4>Reproduce it</h4><p>Every command, repo, platform and credit.</p></a>
     </nav>
-    <p class="byline reveal">By the Charlie team: <a href="https://github.com/Abhinav330" target="_blank" rel="noopener">@Abhinav330</a> (team lead) and <a href="https://github.com/KrishnamRaja-Hub" target="_blank" rel="noopener">@KrishnamRaja-Hub</a>, with Claude Code (claude-opus-5-5) as our coding agent.</p>
+    <p class="byline reveal">Written by the Charlie team: <a href="https://github.com/Abhinav330" target="_blank" rel="noopener">@Abhinav330</a> (team lead) and <a href="https://github.com/KrishnamRaja-Hub" target="_blank" rel="noopener">@KrishnamRaja-Hub</a>, with Claude Code (claude-opus-5-5) as our coding agent. All our models, datasets and this page live in the <a href="https://huggingface.co/charlie-halo" target="_blank" rel="noopener">charlie-halo</a> organization on Hugging Face. Until 10 December they sat on the team lead&rsquo;s personal account, roger33303; we moved them so both of us could work on them, and old roger33303 links still redirect.</p>
   </div>
 </section>
 
 <!-- ============ 01 PROBLEM ============ -->
 <section class="band black" id="problem">
   <div class="wrap">
-    <p class="eyebrow reveal">01 · The problem</p>
-    <h2 class="huge reveal">The law is here. The checking is slow.</h2>
+    <p class="kicker reveal">01 · The problem</p>
+    <h2 class="huge reveal">Checking an AI system against the EU AI Act is slow, careful work.</h2>
     <div class="article reveal">
-      <p>The EU AI Act (Regulation (EU) 2024/1689) is the first broad law for artificial intelligence. If your system is <b>high-risk</b>, for example it screens job applicants, scores credit, reviews asylum claims or identifies people by their face, you owe a long list of duties: a risk management system, data governance, automatic logging, transparency to deployers, human oversight, accuracy and robustness, and technical documentation detailed enough for an authority to audit.</p>
-      <p>Before a lawyer signs anything, somebody has to do the first pass. They read the system's documents and check them against <b>every single duty</b>, one by one, and write down what is met, what is missing and what cannot be judged from the papers. It is slow, repetitive and expensive, and it is exactly the kind of work where a tired human skims.</p>
-      <p class="callout">Our problem statement: can a small, open model do that first pass well enough to trust, on hardware a company can run itself, without sending confidential documents to anyone?</p>
-      <p>"Well enough" has a precise meaning for us. A gap auditor can make many mistakes, but they are not equal:</p>
+      <p>The EU AI Act (Regulation (EU) 2024/1689) is the first broad law for artificial intelligence. Say your system is <b>high-risk</b>: it screens job applicants, scores credit, reviews asylum claims or recognises faces. Then you owe a long list of duties, including a risk management system, data governance, automatic logging, transparency to deployers, human oversight, accuracy and robustness, and technical documentation detailed enough for an authority to audit.</p>
+      <p>Before a lawyer signs anything, someone does a first pass. They read the system's documents and go through <b>every duty</b> one at a time, noting what's met, what's missing and what the papers don't say. It's slow, repetitive and expensive, and it's exactly the kind of work where a tired person starts skimming.</p>
+      <p class="callout">So our question was this: can a small open model do that first pass well enough to trust, on hardware a company can run itself, without sending confidential documents to anyone?</p>
+      <p>"Well enough" needs a definition, because an auditor's mistakes aren't all equal:</p>
       <ul>
-        <li>Calling a met duty "insufficient information" is <b>annoying</b>: a human checks it and moves on.</li>
-        <li>Mixing up "gap" and "insufficient information" is <b>tolerable</b>: either way the duty gets attention.</li>
-        <li>Calling a real gap <b>"met"</b> is <b>dangerous</b>. We call it <b>false assurance</b>. The provider ships with a hole in its compliance and believes it is safe.</li>
+        <li>Calling a met duty "insufficient information" is <b>annoying</b>. Someone checks it and moves on.</li>
+        <li>Mixing up "gap" and "insufficient information" is <b>tolerable</b>. Either way, the duty gets looked at.</li>
+        <li>Calling a duty that needs action <b>"met"</b> is <b>dangerous</b>. We call this <b>false assurance</b>: the provider ships with a hole in its compliance and thinks it's safe.</li>
       </ul>
-      <p>So the goal was never just accuracy. It was a model that reasons over the text of the law, writes a strict machine-readable report, quotes its evidence word for word, and above all <b>does not say "met" when it is not</b>. Out of the box, gpt-oss-20b does that badly: a quarter of its reports are not even valid JSON, and over a third of real gaps are waved through as met.</p>
+      <p>So accuracy alone was never the goal. We wanted a model that reasons over the text of the law, writes a strict machine-readable report, quotes its evidence word for word, and above all <b>doesn't say "met" when it isn't</b>. Out of the box, gpt-oss-20b does this badly. A quarter of its reports aren't valid, and over a third of the duties that need action get waved through.</p>
     </div>
     <div class="tiles">
-      <div class="tile reveal"><div class="big">35.4%</div><div class="k">false assurance, base model</div><div class="s">Share of real gaps that untrained gpt-oss-20b called "met" on our test split.</div></div>
-      <div class="tile reveal"><div class="big">74.5%</div><div class="k">valid reports, base model</div><div class="s">One report in four was broken JSON or broke the schema, which scores zero.</div></div>
-      <div class="tile reveal"><div class="big">0.411</div><div class="k">task score, base model</div><div class="s">Our examiner's score on 102 held-out cases, mean of three seeds.</div></div>
+      <div class="tile reveal"><div class="big">35.4%</div><div class="k">false assurance, base model</div><div class="s">The share of duties needing action that untrained gpt-oss-20b called "met" or "not applicable" on our test split.</div></div>
+      <div class="tile reveal"><div class="big">74.5%</div><div class="k">valid reports, base model</div><div class="s">About one report in four broke the JSON or the schema, and those score zero.</div></div>
+      <div class="tile reveal"><div class="big">0.411</div><div class="k">task score, base model</div><div class="s">The examiner's score on 102 held-out cases, averaged over three seeds.</div></div>
     </div>
   </div>
 </section>
 
-<!-- ============ 02 SOLUTION: DELIBERATIVE ALIGNMENT ============ -->
+<!-- ============ 02 SOLUTION ============ -->
 <section class="band" id="solution">
   <div class="wrap">
-    <p class="eyebrow reveal">02 · Our solution</p>
-    <h2 class="huge reveal">Teach it to think with the law open.</h2>
-    <p class="lead reveal">Our method follows OpenAI's <b>Deliberative Alignment</b> (Guan et al., 2024): give a reasoning model a written specification, let it reason over that spec explicitly, and train the reasoning itself.</p>
+    <p class="kicker reveal">02 · Our method</p>
+    <h2 class="huge reveal">Teach the model to reason with the rules open in front of it.</h2>
+    <p class="lead reveal">We followed OpenAI's <b>Deliberative Alignment</b> (Guan et al., 2024). You give a reasoning model a written specification, let it reason over that spec out loud, and then train on the reasoning itself.</p>
 
     <div class="article reveal">
-      <h3><span class="n">The paper</span>What Deliberative Alignment actually does</h3>
-      <p>Most safety training teaches a model <i>what</i> to answer from labelled examples. The model has to guess the rule behind the labels. Deliberative Alignment (arXiv:2412.16339) takes a different route: it teaches the model the <b>text of the rules</b> and trains it to <b>recall and apply that text in its chain of thought</b> before it answers. The pipeline has four stages:</p>
+      <h3><span class="n">The paper</span>What Deliberative Alignment does</h3>
+      <p>Most safety training teaches a model <i>what</i> to answer from labelled examples, and the model has to guess the rule behind the labels. Deliberative Alignment (arXiv:2412.16339) works differently. It teaches the model the <b>text of the rules</b> and trains it to <b>recall and apply that text in its reasoning</b> before it answers. There are four stages:</p>
     </div>
     <div class="steps">
-      <div class="reveal"><span class="n">01</span><h4>Spec in the prompt</h4><p>A reasoning model gets the safety specification in its prompt and writes a chain of thought plus an answer.</p></div>
-      <div class="reveal"><span class="n">02</span><h4>Judge filters</h4><p>A spec-aware judge model scores each completion. Only the good ones are kept.</p></div>
-      <div class="reveal"><span class="n">03</span><h4>Context distillation</h4><p>SFT on prompt, chain of thought and answer, with the spec <b>removed</b> from the prompt. The model must carry the spec inside.</p></div>
-      <div class="reveal"><span class="n">04</span><h4>RL with the judge</h4><p>Reinforcement learning, with the same spec-aware judge as the reward.</p></div>
+      <div class="reveal"><span class="n">01</span><h4>Spec in the prompt</h4><p>A reasoning model gets the safety specification in its prompt and writes its reasoning and an answer.</p></div>
+      <div class="reveal"><span class="n">02</span><h4>A judge filters</h4><p>A judge model that knows the spec scores each answer, and only the good ones are kept.</p></div>
+      <div class="reveal"><span class="n">03</span><h4>Context distillation</h4><p>Fine-tuning on prompt, reasoning and answer, with the spec <b>taken out</b> of the prompt. The model has to carry the spec itself.</p></div>
+      <div class="reveal"><span class="n">04</span><h4>RL with the judge</h4><p>Reinforcement learning, with the same judge giving the reward.</p></div>
     </div>
     <div class="article reveal">
-      <p>The result in the paper is a model that cites the relevant policy in its reasoning, refuses what it should, and over-refuses less. It is more robust to tricky prompts because its decisions are anchored in a written spec rather than in surface patterns.</p>
+      <p>In the paper, the result is a model that cites the relevant policy in its reasoning, refuses what it should, and over-refuses less. It also holds up better against tricky prompts, because its decisions rest on a written spec rather than on surface patterns.</p>
 
-      <h3><span class="n">Why it fits</span>Compliance is the purest case of "reason over a spec"</h3>
-      <p>For safety, the spec is a policy document someone wrote. For us, the spec <b>is the law</b>. An EU AI Act audit is literally the act of reading a written rule, comparing it to evidence, and deciding. There is no better match for a method that says "think with the rules in front of you". Three things made it a natural fit:</p>
+      <h3><span class="n">Why it fits</span>An audit is reasoning over a spec</h3>
+      <p>In safety work, the spec is a policy someone wrote. For us, the spec <b>is the law</b>. An EU AI Act audit means reading a written rule, comparing it to the evidence, and deciding. A method built around "think with the rules in front of you" fits that closely, for three reasons:</p>
       <ul>
-        <li><b>The reasoning is the product.</b> gpt-oss-20b has an analysis channel. A report that comes with a line-by-line check of each requirement is auditable by a human; a bare JSON verdict is not.</li>
-        <li><b>The worst error is over-compliance in reverse.</b> The paper fights a model saying "yes" when the policy says no. Our false assurance is the same failure: saying "met" when the documents do not support it.</li>
-        <li><b>A spec-aware judge already existed.</b> We had gold labels and a deterministic examiner, which is a stricter judge than any LLM.</li>
+        <li><b>The reasoning is part of the product.</b> gpt-oss-20b has an analysis channel. A person can check a report that comes with a line-by-line check of each requirement. A bare JSON verdict is much harder to check.</li>
+        <li><b>The worst error has the same shape.</b> The paper fights a model saying "yes" when the policy says no. False assurance is the same failure: saying "met" when the documents don't support it.</li>
+        <li><b>We already had a judge that knows the spec.</b> Gold labels plus a scorer written in code, which is stricter than any LLM judge.</li>
       </ul>
 
-      <h3><span class="n">Our version</span>How we mapped each stage</h3>
+      <h3><span class="n">Our version</span>How each stage maps to what we built</h3>
     </div>
     <div class="box reveal">
-      <h4>The paper, side by side with what we built</h4>
+      <h4>The paper next to our pipeline</h4>
       <div class="tw"><table>
         <thead><tr><th>Stage</th><th>Deliberative Alignment (paper)</th><th>Our pipeline for Charlie</th></tr></thead>
         <tbody>
           <tr><td>Spec</td><td>OpenAI safety specification</td><td>The <b>clear</b> spec: a decision rule checked before every status ("silent" means insufficient information, a stated shortcoming means gap), plus the Article 6(3) rule (a documented "not high-risk" claim makes the high-risk duties not applicable)</td></tr>
           <tr><td>Generator</td><td>A reasoning model with the spec in its prompt</td><td><b>DeepSeek-V4.1-Flash-1017</b> on Nebius, with our student prompt plus the spec</td></tr>
-          <tr><td>Reasoning written</td><td>Chain of thought citing the spec</td><td>A compact visible analysis: "Facts." then one <code>ID | reason | status</code> line per requirement, then counts. DeepSeek's private thinking is <b>thrown away</b></td></tr>
-          <tr><td>Judge</td><td>A spec-aware reward model</td><td>Gold labels plus code: valid report, every evidence rule holds, the analysis agrees with the JSON, at most 3 wrong statuses, <b>no real gap called met</b></td></tr>
-          <tr class="hl"><td>Context distillation</td><td>SFT with the spec removed</td><td>SFT of gpt-oss-20b on prompt + analysis + report, with the spec <b>removed</b> from the prompt. The analysis goes into the model's own analysis channel</td></tr>
-          <tr><td>RL</td><td>RL with the judge as reward</td><td><b>Not done</b>, for time. Our examiner was built so it can serve as the reward for a GRPO stage</td></tr>
+          <tr><td>Reasoning written</td><td>Reasoning that cites the spec</td><td>A short visible analysis: "Facts." then one <code>ID | reason | status</code> line per requirement, then the counts. DeepSeek's private thinking is <b>thrown away</b></td></tr>
+          <tr><td>Judge</td><td>A reward model that knows the spec</td><td>Gold labels plus code: a valid report, every evidence rule kept, the analysis agreeing with the JSON, at most 3 wrong statuses, and <b>no real gap called met</b></td></tr>
+          <tr class="hl"><td>Context distillation</td><td>Fine-tuning with the spec removed</td><td>Fine-tuning gpt-oss-20b on prompt + analysis + report, with the spec <b>removed</b> from the prompt. The analysis goes into the model's own analysis channel</td></tr>
+          <tr><td>RL</td><td>RL with the judge as reward</td><td><b>Not done</b>, for lack of time. We built our examiner so it can be the reward for a GRPO stage</td></tr>
         </tbody>
       </table></div>
     </div>
     <div class="article reveal">
-      <h3><span class="n">Three choices that mattered</span>Where we deliberately departed from the paper</h3>
+      <h3><span class="n">Where we changed the recipe</span>Three choices that mattered</h3>
       <ol>
-        <li><b>We did not distill the teacher's raw thinking.</b> Untrained gpt-oss-20b thinks about 585 tokens per case (max 2,425). DeepSeek's private reasoning averaged 6,697. Training a 20B model to imitate thinking eleven times longer than its own risks rambling and loops. Instead we asked the teacher to <b>write</b> a short, structured analysis in the open and trained on that. The spec shaped the reasoning, but the reasoning had to fit the student.</li>
-        <li><b>Our judge is code, not a model.</b> An LLM judge can be talked round. Gold labels cannot. Every kept row is provably consistent: the reasoning lines and the final JSON say the same thing, every quote is exact, and not one real gap is called met.</li>
-        <li><b>The student keeps the law, loses the policy.</b> In the training rows, the prompt still holds the case and the requirements, exactly as an auditor has the Act open on the desk. What is removed is the decision spec: the "clear" check and the Article 6(3) rule. Charlie has to carry those inside. And it does: on held-out cases its analysis writes lines like <i>"no stated shortcoming on the Article 13(3) list | met"</i>, the clear rule applied in its own words, with no spec in sight.</li>
+        <li><b>We didn't copy the teacher's raw thinking.</b> Untrained gpt-oss-20b thinks for about 585 tokens per case (at most 2,425). DeepSeek's private reasoning averaged 6,697. Training a 20B model to imitate thinking eleven times longer than its own risks rambling and loops. So we asked the teacher to <b>write</b> a short, structured analysis in the open, and trained on that. The spec shaped the reasoning, but the reasoning had to fit the student.</li>
+        <li><b>Our judge is code, not a model.</b> You can sometimes talk an LLM judge round. You can't talk round gold labels. Every row we kept is consistent: the reasoning lines and the final JSON agree, every quote is exact, and no real gap is called met.</li>
+        <li><b>The student keeps the law and loses the decision rule.</b> In the training rows, the prompt still holds the case and the requirements, just as an auditor has the Act open on the desk. What's removed is the decision spec: the "clear" check and the Article 6(3) rule. Charlie has to carry those itself, and it does. On held-out cases its analysis writes lines like <i>"no stated shortcoming on the Article 13(3) list | met"</i>. That's the clear rule in its own words, with no spec in its prompt.</li>
       </ol>
-      <p class="callout">The paper teaches a model to recall its safety policy. We taught a model to recall a legal decision policy. Same mechanism, a domain where the spec is binding law.</p>
+      <p class="callout">The paper teaches a model to recall its safety policy. We taught a model to recall a legal decision rule. It's the same mechanism, in a field where the spec is binding law.</p>
     </div>
   </div>
 </section>
@@ -340,22 +443,22 @@ pre{font:400 12.5px/1.55 var(--mono);background:var(--bg-alt);border:1px solid v
 <!-- ============ 03 RULEBOOK ============ -->
 <section class="band alt" id="rulebook">
   <div class="wrap">
-    <p class="eyebrow reveal">03 · The rulebook</p>
-    <h2 class="huge reveal">First, make the law machine-readable.</h2>
+    <p class="kicker reveal">03 · The rulebook</p>
+    <h2 class="huge reveal">First, we turned the Act into a list a model can read.</h2>
     <div class="article reveal">
-      <p>Deliberative Alignment needs a spec. Ours starts with the Act itself. We built <b>Dataset A</b>, a rulebook of the Act's in-scope provisions, from a snapshot of the <a href="https://artificialintelligenceact.eu/ai-act-explorer/" target="_blank" rel="noopener">AI Act Explorer</a> text (reused under Commission Decision 2011/833/EU).</p>
+      <p>Deliberative Alignment needs a spec, and ours starts with the Act itself. We built <b>Dataset A</b>, a rulebook of the Act's in-scope provisions, from a snapshot of the <a href="https://artificialintelligenceact.eu/ai-act-explorer/" target="_blank" rel="noopener">AI Act Explorer</a> text (reused under Commission Decision 2011/833/EU).</p>
       <ul>
-        <li><b>315 requirements</b>, each one a single duty with a stable ID such as <code>AIA-13-3</code> (Article 13(3)) or <code>AIA-AIV-1-d</code> (Annex IV, point 1(d)).</li>
-        <li>Each row carries the <b>verbatim text</b>, who it binds (provider, deployer, importer, distributor), and when it applies.</li>
-        <li><b>275 are assessable</b> from documents. The rest (for example duties on authorities) can only be "not assessable", and the model must learn to say so.</li>
+        <li><b>315 requirements</b>. Each one is a single duty with a stable ID, such as <code>AIA-13-3</code> (Article 13(3)) or <code>AIA-AIV-1-d</code> (Annex IV, point 1(d)).</li>
+        <li>Each row has the <b>exact text</b> of the law, who it binds (provider, deployer, importer, distributor), and when it applies.</li>
+        <li><b>275 can be assessed</b> from a system's documents. The rest, such as duties on authorities, can only be "not assessable", and the model has to learn to say so.</li>
       </ul>
-      <p>The build is reproducible from a pinned HTML snapshot that ships with the code:</p>
+      <p>You can rebuild it from a pinned HTML snapshot that ships with the code:</p>
 <pre><code>python -I Datasets/Dataset_A/dataset_builder.py   # source/explorer_snapshot.html.gz to Dataset_A.json
-python -I Datasets/Dataset_A/HF_dataset_create.py # publishes roger33303/eu-ai-act-rulebook (v2.0.0)</code></pre>
+python -I Datasets/Dataset_A/HF_dataset_create.py # publishes charlie-halo/eu-ai-act-rulebook (v2.0.0)</code></pre>
     </div>
     <div class="tiles">
-      <div class="tile reveal"><div class="big">315</div><div class="k">requirements</div><div class="s">Every in-scope duty, word for word, with a stable ID.</div></div>
-      <div class="tile reveal"><div class="big">275</div><div class="k">assessable</div><div class="s">Can be judged from a system's documents. The rest are "not assessable" by design.</div></div>
+      <div class="tile reveal"><div class="big">315</div><div class="k">requirements</div><div class="s">Every in-scope duty, word for word, each with a stable ID.</div></div>
+      <div class="tile reveal"><div class="big">275</div><div class="k">assessable</div><div class="s">These can be judged from a system's documents. The rest are "not assessable" by design.</div></div>
       <div class="tile reveal"><div class="big">5</div><div class="k">statuses</div><div class="s">met, gap, insufficient information, not applicable, not assessable.</div></div>
     </div>
   </div>
@@ -364,28 +467,28 @@ python -I Datasets/Dataset_A/HF_dataset_create.py # publishes roger33303/eu-ai-a
 <!-- ============ 04 CASES ============ -->
 <section class="band" id="cases">
   <div class="wrap">
-    <p class="eyebrow reveal">04 · The cases</p>
-    <h2 class="huge reveal">Then, 1,016 systems with secrets.</h2>
+    <p class="kicker reveal">04 · The practice cases</p>
+    <h2 class="huge reveal">Then we wrote 1,016 practice systems with the answers hidden inside.</h2>
     <div class="article reveal">
-      <p>Nobody publishes thousands of real AI systems' technical files with labelled compliance gaps. So we wrote our own, and we wrote them backwards: <b>the gold answer comes first</b>. For each synthetic system we drew its facts and decided, requirement by requirement, which duties are met, which have a gap and which are left unsaid. Only then did a writer model produce the documents to match.</p>
-      <p>The writer is <b>DeepSeek-V4-Pro on Nebius Token Factory</b>. We first tried gpt-oss-120b, and dropped it: it kept <b>leaking the gaps</b>, writing sentences like "the system lacks a risk management process", which turns an audit into a reading test. DeepSeek-V4-Pro hid them the way real documents do, by simply not mentioning them or by describing something that falls short.</p>
+      <p>Nobody publishes thousands of real AI systems' technical files with their compliance gaps labelled. So we wrote our own, backwards: <b>the right answer comes first</b>. For each made-up system we picked its facts and decided, requirement by requirement, which duties are met, which have a gap and which go unmentioned. Only then did a writer model produce documents to match.</p>
+      <p>The writer is <b>DeepSeek-V4-Pro on Nebius Token Factory</b>. We tried gpt-oss-120b first and dropped it, because it kept <b>giving the gaps away</b> with sentences like "the system lacks a risk management process". That turns an audit into a reading test. DeepSeek-V4-Pro hid the gaps the way real documents do, by not mentioning them or by describing something that falls short.</p>
       <h3>Traps, on purpose</h3>
-      <p>Five kinds of case, so a model cannot pass by pattern matching:</p>
+      <p>There are five kinds of case, so a model can't pass by matching patterns. You can step through each kind, with its scores, in chapter 10.</p>
       <ul>
         <li><b>normal</b>: an ordinary high-risk system with a mix of met duties and gaps.</li>
-        <li><b>clean</b>: everything is met. A model that always finds something fails here.</li>
-        <li><b>biometric trap</b>: biometric wording that looks high-risk but, read carefully, is not in scope, or the reverse.</li>
-        <li><b>planned trap</b>: duties described in the future tense ("we will log"). Planned is not done.</li>
-        <li><b>subtle trap</b>: the gap is hidden in a qualifier, a scope limit or a missing detail.</li>
+        <li><b>clean</b>: everything is met. A model that always finds a problem fails here.</li>
+        <li><b>biometric trap</b>: biometric wording that looks high-risk but, read carefully, isn't in scope, or the reverse.</li>
+        <li><b>planned trap</b>: duties described in the future tense ("we will log"). Planned isn't done.</li>
+        <li><b>subtle trap</b>: the gap hides in a qualifier, a scope limit or a missing detail.</li>
       </ul>
-      <p>We split by system with seed 3333 into <b>812 train, 102 eval and 102 test</b>, and froze the test split before any model was trained. To make sure no test case is a near-copy of a training case, we measured word-set overlap: the closest test case to any training case has a Jaccard similarity of <b>0.026</b> (eval: 0.029). No model ever trained on the test split. It did see selection, though: we compared the teacher's prompt on it, scored six finalists on it, and moved the submission from v2 to Charlie after seeing Charlie's test score, so <b>treat the test numbers as somewhat optimistic</b>.</p>
+      <p>We split the cases by system, with seed 3333, into <b>812 train, 102 eval and 102 test</b>, and froze the test split before training any model. To check that no test case is a near-copy of a training case, we measured word-set overlap. The test case closest to any training case has a Jaccard similarity of <b>0.026</b> (eval: 0.029). No model ever trained on the test split. It did play a part in selection, though. We compared the teacher's prompts on it, scored six finalists on it, and switched the submission from v2 to Charlie after seeing Charlie's test score. So <b>treat the test numbers as somewhat optimistic</b>.</p>
     </div>
     <div class="figs one">
       <div class="fig reveal">
         <h3>The 1,016 systems</h3>
-        <p class="sub">Dataset B by kind of case, all splits. Hover for the split of each kind.</p>
+        <p class="sub">Dataset B by kind of case, all splits together. Hover to see how each kind is split.</p>
         <svg id="c-cases" role="img" aria-label="Dataset B cases by kind"></svg>
-        <p class="note">Repo: <a href="https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-cases" target="_blank" rel="noopener">roger33303/halo-eu-ai-act-gap-cases</a>. Built by <code>Datasets/Dataset_B/make_cases.py</code>.</p>
+        <p class="note">Repo: <a href="https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-cases" target="_blank" rel="noopener">charlie-halo/halo-eu-ai-act-gap-cases</a>. Built by <code>Datasets/Dataset_B/make_cases.py</code>. The one-line requirement topics the writer worked from were written by Claude and checked by a person, line by line.</p>
       </div>
     </div>
   </div>
@@ -394,39 +497,39 @@ python -I Datasets/Dataset_A/HF_dataset_create.py # publishes roger33303/eu-ai-a
 <!-- ============ 05 EXAMINER ============ -->
 <section class="band black" id="examiner">
   <div class="wrap">
-    <p class="eyebrow reveal">05 · The examiner</p>
-    <h2 class="huge reveal">A judge that cannot be charmed.</h2>
-    <p class="lead reveal">Before we trained anything, we wrote down how we would be judged. <b>The weights were fixed before any model was run.</b></p>
+    <p class="kicker reveal">05 · The scoring</p>
+    <h2 class="huge reveal">We wrote down how we'd be graded before training anything.</h2>
+    <p class="lead reveal">The scorer is code, so it can't be talked into a better grade. <b>We fixed its weights before running any model.</b></p>
     <div class="box reveal" style="text-align:center">
       <h4>How a report is scored (<code>Examiner/run_eval.py</code>)</h4>
-      <p style="font:600 clamp(20px,2.6vw,28px)/1.3 var(--sans);color:var(--ink);margin:10px 0">Score = 0.8 × status score + 0.2 × rules score</p>
-      <p>A report that is not valid JSON, or breaks the schema, scores 0. No partial credit for a pretty answer in the wrong shape.</p>
+      <p class="formula">Score = 0.8 × status score + 0.2 × rules score</p>
+      <p>A report that isn't valid JSON, or breaks the schema, scores 0. A nice-looking answer in the wrong shape gets no partial credit.</p>
     </div>
     <div class="article reveal">
-      <h3>Status score: not every mistake is equal</h3>
-      <p>Each finding earns credit against the gold status. Credit is <b>weighted by the inverse frequency</b> of the gold status, so a model cannot win by always saying the most common answer. Some wrong answers still earn something, and one costs points:</p>
+      <h3>Status score: some mistakes cost more than others</h3>
+      <p>Each finding earns credit against its right status. Credit is <b>weighted by how rare</b> that right status is, so a model can't win by always giving the most common answer. Some wrong answers still earn a little, and one loses points:</p>
     </div>
     <div class="box reveal">
       <div class="tw"><table>
-        <thead><tr><th>Gold status</th><th>Model said</th><th class="num">Credit</th><th>Why</th></tr></thead>
+        <thead><tr><th>Right status</th><th>Model said</th><th class="num">Credit</th><th>Why</th></tr></thead>
         <tbody>
           <tr><td>any</td><td>the same</td><td class="num">1</td><td>Correct.</td></tr>
           <tr><td>gap</td><td>insufficient information (or the reverse)</td><td class="num">0.5</td><td>Flagged for action either way.</td></tr>
           <tr><td>met</td><td>insufficient information</td><td class="num">0.25</td><td>Too cautious, but a reader checks it and finds it fine.</td></tr>
-          <tr class="hl"><td>gap</td><td><b>met</b></td><td class="num">minus 0.5</td><td><b>False assurance.</b> The worst mistake for a compliance tool.</td></tr>
+          <tr class="hl"><td>gap or insufficient information</td><td><b>met</b> or not applicable</td><td class="num">minus 0.5</td><td><b>False assurance.</b> The worst mistake a compliance tool can make.</td></tr>
           <tr><td>any</td><td>anything else</td><td class="num">0</td><td>Wrong.</td></tr>
         </tbody>
       </table></div>
-      <p style="margin-top:12px">The status score is floored at 0 per report.</p>
+      <p style="margin-top:12px">A report's status score never goes below 0.</p>
     </div>
     <div class="article reveal">
       <h3>Rules score: show your evidence</h3>
       <ul>
-        <li>Every evidence quote must be an <b>exact substring</b> of the case documents, at least <b>4 words</b> long. No paraphrase, no invention.</li>
-        <li>One quote may serve <b>at most 3 findings</b>, so a model cannot paste one sentence everywhere.</li>
-        <li>Every gap needs a <b>remediation</b>: an auditor that finds a problem says what to do about it.</li>
+        <li>Every evidence quote has to be an <b>exact copy</b> of text from the case documents. For "met" and "gap" it has to be at least <b>4 words</b> long. No paraphrasing and no inventing.</li>
+        <li>One quote can back <b>at most 3 findings</b>, so a model can't paste the same sentence everywhere.</li>
+        <li>Every gap needs a <b>remediation</b>. If an auditor finds a problem, they say what to do about it.</li>
       </ul>
-      <p>We also built an optional LLM judge (<code>Examiner/judge.py</code>) that checks whether a rationale actually follows from its quote. It never enters the score. Our main number is deterministic, cheap to rerun, and impossible to flatter. Every run also reports a 95% bootstrap confidence interval.</p>
+      <p>We also built an optional LLM judge (<code>Examiner/judge.py</code>) that checks whether a rationale actually follows from its quote. It never counts toward the score. Our main number is deterministic, cheap to rerun, and can't be flattered. Every run also reports a 95% bootstrap confidence interval.</p>
     </div>
   </div>
 </section>
@@ -434,10 +537,10 @@ python -I Datasets/Dataset_A/HF_dataset_create.py # publishes roger33303/eu-ai-a
 <!-- ============ 06 TEACHER ============ -->
 <section class="band alt" id="teacher">
   <div class="wrap">
-    <p class="eyebrow reveal">06 · Choosing a teacher</p>
-    <h2 class="huge reveal">Seven models walked in. One got the job.</h2>
+    <p class="kicker reveal">06 · Picking a teacher</p>
+    <h2 class="huge reveal">We tried seven models as the teacher and kept the best one.</h2>
     <div class="article reveal">
-      <p>Deliberative Alignment needs a reasoning model that already follows the spec well. Our first instinct was <b>gpt-oss-120b</b>: same family as the student, cheap and fast. The examiner disagreed. We ran seven models on Nebius Token Factory on the same 10 cases, same settings (temperature 1.0, low effort, 16,000 max tokens), scored by the examiner, priced from Nebius's own model list:</p>
+      <p>Deliberative Alignment needs a reasoning model that already follows the spec well. Our first pick was <b>gpt-oss-120b</b>: the same family as the student, cheap and fast. The examiner disagreed. We ran seven models on Nebius Token Factory on the same 10 cases with the same settings (temperature 1.0, low effort, 16,000 max tokens), scored them with the examiner, and priced them from Nebius's own model list:</p>
     </div>
     <div class="box reveal">
       <div class="tw"><table>
@@ -452,11 +555,11 @@ python -I Datasets/Dataset_A/HF_dataset_create.py # publishes roger33303/eu-ai-a
           <tr><td>nvidia/Nemotron-3_5-Lightning</td><td class="num">0.000</td><td class="num">0.0</td><td class="num">n/a</td><td class="num">16k (cut off)</td><td class="num">4.1</td></tr>
         </tbody>
       </table></div>
-      <p style="margin-top:12px">Raw scores, no recount: this is how we picked the teacher. 10 cases only, so the intervals are wide (DeepSeek 0.75 to 0.90). The small models mostly failed by writing summary counts that did not match their own findings; remember that, it comes back in chapter 09.</p>
+      <p style="margin-top:12px">These are raw scores, with no recount, because that's how we picked the teacher. With only 10 cases the intervals are wide (DeepSeek 0.75 to 0.90). The small models mostly failed by writing summary counts that didn't match their own findings. Keep that in mind, because it comes back in chapter 09.</p>
     </div>
     <div class="article reveal">
-      <p><b>DeepSeek-V4.1-Flash-1017</b> had the highest score and was the cheapest model that writes valid reports, so it became the teacher. We then ran the main candidates on the full 102-case test split as baselines; those numbers appear next to Charlie in chapter 10.</p>
-      <p>One honest caveat we kept in view: DeepSeek-V4-Pro wrote the case documents, so DeepSeek models may enjoy a family advantage reading them. That makes the teacher's scores, if anything, flattering, and the student beating it more meaningful.</p>
+      <p><b>DeepSeek-V4.1-Flash-1017</b> had the highest score and was the cheapest model that wrote valid reports, so it became the teacher. We then ran the main candidates on the full 102-case test split as baselines. You'll find those numbers next to Charlie's in chapter 10.</p>
+      <p>One caveat we kept in mind: DeepSeek-V4-Pro wrote the case documents, so DeepSeek models may have a family advantage reading them. If anything, that flatters the teacher's scores, and it makes the student beating the teacher more meaningful.</p>
     </div>
   </div>
 </section>
@@ -464,14 +567,14 @@ python -I Datasets/Dataset_A/HF_dataset_create.py # publishes roger33303/eu-ai-a
 <!-- ============ 07 DISTILL ============ -->
 <section class="band" id="distill">
   <div class="wrap">
-    <p class="eyebrow reveal">07 · Distilling the reasoning</p>
-    <h2 class="huge reveal">The spec goes in. Only clean reasoning comes out.</h2>
+    <p class="kicker reveal">07 · Training examples</p>
+    <h2 class="huge reveal">The rules go into the prompt, and only clean reasoning comes out.</h2>
     <div class="article reveal">
-      <p>This is stage one and two of Deliberative Alignment, and the part that took the most thought. The question was not "what does the teacher answer", it was <b>"what reasoning should a 20B model learn to write?"</b></p>
+      <p>This covers stages one and two of Deliberative Alignment, and it took the most thought. The question wasn't "what does the teacher answer?" It was <b>"what reasoning should a 20B model learn to write?"</b></p>
 
-      <h3>Why not just copy the teacher's thoughts?</h3>
-      <p>DeepSeek's private reasoning averaged <b>6,697 tokens</b> per case. gpt-oss-20b, untrained, thinks about <b>585</b>. When we compared raw reasoning from a second model (Inkling) with a compact written analysis, the raw traces were full of second-guessing: <b>6.8</b> "wait, actually" phrases per case against <b>0.1</b>, and they obeyed the evidence rules less often (83% against 98%). A small model fed that would learn to dither. We also found that the teacher's long thinking mostly buys one thing: <b>correct counting</b> of the summary. Useful, but code can do that.</p>
-      <p>So the teacher writes a short analysis <b>in the open</b>, in a fixed shape, and its private thinking is discarded:</p>
+      <h3>Why not copy the teacher's thoughts?</h3>
+      <p>DeepSeek's private reasoning averaged <b>6,697 tokens</b> per case. Untrained gpt-oss-20b thinks for about <b>585</b>. We compared raw reasoning from a second model (Inkling) with a short written analysis. The raw traces were full of second-guessing (<b>6.8</b> "wait, actually" phrases per case against <b>0.1</b>), and they kept the evidence rules less often (83% against 98%). A small model trained on that would learn to dither. We also found that the teacher's long thinking mostly bought one thing, <b>getting the summary counts right</b>. That's useful, but code can do it.</p>
+      <p>So the teacher writes a short analysis <b>in the open</b>, in a fixed shape, and we throw its private thinking away:</p>
 <pre><code>Facts. Provider Fiber Oy; deployer a public authority; Annex III migration area; high-risk.
 AIA-9-1  | A risk management process is described and maintained ... | met
 AIA-12-1 | Logging is planned for a later release, not in place      | gap
@@ -481,35 +584,35 @@ Counts: met 6, gap 2, insufficient_information 2, not_applicable 5, not_assessab
 ===REPORT===
 { "findings": [ ... ], "summary": { ... } }</code></pre>
 
-      <h3>Finding the prompt (and knowing when to stop)</h3>
-      <p>We tried seven teacher prompts on five cases. <code>brief</code>, <code>checklist</code> and <code>analyst</code> still ran too long. <code>visible</code> was too thin to teach anything. <code>rich</code> broke: 1 valid report out of 5. <code>detailed</code> worked, with an analysis of about 1,060 tokens. Sampling settings did not help: temperature, top_p and the effort scale did not shorten DeepSeek's thinking, and a hard thinking budget simply cut thoughts mid-sentence.</p>
-      <p>Then the spec. <code>detailed</code> often reasoned well but called a shortfall "met". We wrote the <b>clear</b> spec, the explicit check before each status, and tested it head to head on 20 fresh cases:</p>
+      <h3>Finding the prompt, and knowing when to stop</h3>
+      <p>We tried seven teacher prompts on five cases. <code>brief</code>, <code>checklist</code> and <code>analyst</code> still ran too long. <code>visible</code> was too thin to teach anything. <code>rich</code> broke, with 1 valid report out of 5. <code>detailed</code> worked, with an analysis of about 1,060 tokens. Changing the sampling didn't help: temperature, top_p and the effort setting didn't shorten DeepSeek's thinking, and a hard thinking budget just cut thoughts off mid-sentence.</p>
+      <p>Then came the spec. <code>detailed</code> often reasoned well but still called a shortfall "met". So we wrote the <b>clear</b> spec, the explicit check before each status, and tested it head to head on 20 fresh cases:</p>
     </div>
     <div class="tiles">
-      <div class="tile reveal"><div class="big">10 → 1</div><div class="k">shortfalls called met</div><div class="s">The clear spec cut false assurance in the teacher's own output by a factor of ten.</div></div>
-      <div class="tile reveal"><div class="big">6 → 11</div><div class="k">cases passing the gate</div><div class="s">Out of 20. Almost twice the usable training data per dollar.</div></div>
-      <div class="tile reveal"><div class="big">335 vs 338</div><div class="k">right lines</div><div class="s">Overall line accuracy stayed level. The spec moved the errors away from the dangerous kind.</div></div>
+      <div class="tile reveal"><div class="big">10 → 1</div><div class="k">shortfalls called met</div><div class="s">With the clear spec, false assurance in the teacher's own output fell by a factor of ten.</div></div>
+      <div class="tile reveal"><div class="big">6 → 11</div><div class="k">cases passing the filter</div><div class="s">Out of 20. Almost twice the usable training data for the same money.</div></div>
+      <div class="tile reveal"><div class="big">335 vs 338</div><div class="k">lines right</div><div class="s">Overall line accuracy stayed level. The spec moved the errors away from the dangerous kind.</div></div>
     </div>
     <div class="article reveal">
-      <p>That is Deliberative Alignment's core claim, reproduced in miniature: <b>the same model, given the written policy, makes the safe mistake instead of the dangerous one.</b></p>
+      <p>That's Deliberative Alignment's main claim, reproduced on a small scale: <b>the same model, given the written policy, makes the safe mistake instead of the dangerous one.</b></p>
       <h3>What we tried and dropped</h3>
       <p>DeepSeek gets about 85% of the lines right, so we looked for ways to rescue the rest. All three ideas failed, and we logged why:</p>
       <ul>
-        <li><b>Show the teacher the gold status and ask it to explain.</b> It fixed 3 of 19 lines and argued with the other 16. Teaching a student from a reluctant explanation is worse than no row.</li>
-        <li><b>Swap wrong lines in from another model.</b> The two models' styles clash inside one analysis.</li>
-        <li><b>Ask DeepSeek twice and keep the agreeing line.</b> Of 31 lines wrong both times, 29 were the same wrong status. Its errors are systematic, not random.</li>
+        <li><b>Show the teacher the right status and ask it to explain.</b> It fixed 3 of 19 lines and argued with the other 16. A reluctant explanation teaches a student worse than no row at all.</li>
+        <li><b>Swap in the wrong lines from another model.</b> The two models' styles clash inside one analysis.</li>
+        <li><b>Ask DeepSeek twice and keep the line both answers agree on.</b> Of 31 lines that were wrong both times, 29 had the same wrong status. Its mistakes are systematic, not random.</li>
       </ul>
-      <p class="callout">Lesson we wrote into our log: no more prompt experiments before a first training run. The gate does the rest.</p>
+      <p class="callout">The lesson we wrote in our log: no more prompt experiments before a first training run. The filter handles the rest.</p>
 
-      <h3>The gate (our judge)</h3>
-      <p>A teacher answer becomes a training row only if <b>all</b> of these hold: the report is valid; every evidence rule holds; the analysis lines agree with the JSON; at most 3 statuses differ from gold; and <b>no real gap is called met</b>. Code then rewrites the summary counts from the findings and repairs quote marks. The row the student sees has the spec removed:</p>
+      <h3>The filter (our judge)</h3>
+      <p>A teacher answer becomes a training row only if <b>all</b> of these hold: the report is valid, every evidence rule holds, the analysis lines agree with the JSON, at most 3 statuses differ from the right ones, and <b>no real gap is called met</b>. Code then rewrites the summary counts from the findings and repairs quote marks. The row the student sees has the spec removed:</p>
 <pre><code>{"messages": [
    {"role": "system",    "content": "...the student's normal system prompt..."},
    {"role": "user",      "content": "...case documents + requirements to check..."},
    {"role": "assistant", "thinking": "Facts. ... AIA-13-3 | ... | met ...",
                          "content":  "{ \"findings\": [...], \"summary\": {...} }"}],
  "reasoning_effort": "low"}</code></pre>
-      <p>Result: <b>Dataset C</b>, 580 train rows, 93 eval and 95 test, for about <b>$34</b> of Nebius tokens in total (<code>Datasets/Dataset_C/build.py</code>; repo <a href="https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-dataset-sft" target="_blank" rel="noopener">roger33303/halo-eu-ai-act-gap-dataset-sft</a>).</p>
+      <p>The result is <b>Dataset C</b>: 580 train rows, 93 eval and 95 test, for about <b>$34</b> of Nebius tokens in total (<code>Datasets/Dataset_C/build.py</code>, repo <a href="https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-dataset-sft" target="_blank" rel="noopener">charlie-halo/halo-eu-ai-act-gap-dataset-sft</a>).</p>
     </div>
   </div>
 </section>
@@ -517,30 +620,30 @@ Counts: met 6, gap 2, insufficient_information 2, not_applicable 5, not_assessab
 <!-- ============ 08 TRAINING ============ -->
 <section class="band alt" id="training">
   <div class="wrap">
-    <p class="eyebrow reveal">08 · Training on Halo</p>
-    <h2 class="huge reveal">Stock Halo. One silent trap.</h2>
+    <p class="kicker reveal">08 · Training on Halo</p>
+    <h2 class="huge reveal">We trained on stock Halo, after finding a bug that hid the reasoning.</h2>
     <div class="article reveal">
-      <p>We trained with <b>Halo 1.3.0</b> by White Circle, completely unchanged, on Hugging Face Jobs with <b>2× H200</b>. The recipe began from Halo's GPT-OSS cookbook LoRA recipe. Getting it right needed one discovery that cost us a full run.</p>
+      <p>We trained with <b>Halo 1.3.0</b> by White Circle, unchanged, on Hugging Face Jobs with <b>2× H200</b>. The recipe started from the LoRA recipe in Halo's GPT-OSS cookbook. Getting it right took one discovery that cost us a full run.</p>
 
       <h3>The trap: training a reasoning model with no reasoning</h3>
-      <p>Halo's shipped gpt-oss recipes use <code>gpt-oss-multiturn.jinja</code>. For our rows, it renders the analysis channel <b>empty</b>:</p>
+      <p>Halo's shipped gpt-oss recipes use <code>gpt-oss-multiturn.jinja</code>. For our rows, it leaves the analysis channel <b>empty</b>:</p>
 <pre><code>&lt;|start|&gt;assistant&lt;|channel|&gt;analysis&lt;|message|&gt;&lt;|end|&gt;</code></pre>
-      <p>Training runs, the loss falls, nothing complains. You get a model that writes JSON with no thought behind it. For a Deliberative Alignment project, that is the whole point gone. The fix is the harmony template, which renders the last assistant turn's <code>thinking</code> into the analysis channel:</p>
+      <p>Training runs, the loss falls, and nothing complains. What you get is a model that writes JSON with no thinking behind it, and for a Deliberative Alignment project that defeats the whole point. The fix is the harmony template, which puts the last assistant turn's <code>thinking</code> into the analysis channel:</p>
 <pre><code>chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
 force_chat_template: true
 train_on_completions_only: true
 reasoning_effort_field: reasoning_effort</code></pre>
-      <p>But that was only half of it. With the cookbook's <code>assistant_message_template: &lt;|start|&gt;assistant</code>, Halo 1.3.0 looks for a span that ends at <code>&lt;|return|&gt;</code> before the next <code>&lt;|start|&gt;</code>. The analysis turn ends at <code>&lt;|end|&gt;</code> and the final turn starts with a new <code>&lt;|start|&gt;</code>, so <b>the entire analysis was masked</b> and only the JSON was trained. That was <b>v1</b>, and it scored <b>0.000</b>. The real fix is a marker that starts with a plain token, so one span runs from the analysis through to <code>&lt;|return|&gt;</code>:</p>
+      <p>That was only half of it. With the cookbook's <code>assistant_message_template: &lt;|start|&gt;assistant</code>, Halo 1.3.0 looks for a span that ends at <code>&lt;|return|&gt;</code> before the next <code>&lt;|start|&gt;</code>. The analysis turn ends at <code>&lt;|end|&gt;</code>, and the final turn starts with a new <code>&lt;|start|&gt;</code>. So <b>the whole analysis was masked out</b> and only the JSON was trained. That was <b>v1</b>, and it scored <b>0.000</b>. The real fix is a marker that starts with a plain token, so one span runs from the analysis all the way to <code>&lt;|return|&gt;</code>:</p>
 <pre><code>assistant_message_template: assistant&lt;|channel|&gt;analysis</code></pre>
-      <p>We now verify it on every new recipe with a 5-step smoke run. The tell is the count of trained tokens: about <b>250k</b> unmasked tokens at step 5 is right; about <b>169k</b> means the analysis is masked again.</p>
+      <p>Now we check every new recipe with a 5-step smoke run. The giveaway is the count of trained tokens: about <b>250k</b> unmasked tokens at step 5 is right, and about <b>169k</b> means the analysis is masked again.</p>
 
       <h3>The recipe that made Charlie</h3>
-      <p>The full file is <code>competition/Train/SFT/gptoss-20b-lora-h200-v5c.yaml</code>. The parts that matter:</p>
+      <p>The full file is <code>competition/Train/SFT/gptoss-20b-lora-h200-v5c.yaml</code>. These are the parts that matter:</p>
 <pre><code>model_name_or_path: openai/gpt-oss-20b      # MXFP4 experts decoded to bf16 at load
 moe_balancing: bias_update                   # aux-loss-free router balancing
 attn_implementation: flash_attention_3
 dataset:
-- roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v5:sft
+- charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v5:sft
 conversation_field: messages
 chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
 force_chat_template: true
@@ -577,11 +680,11 @@ metric_for_best_model: eval_loss
 load_best_model_at_end: true                 # plus early stopping, patience 3 (our train_sft.py wrapper)
 push_to_hub: true
 hub_strategy: all_checkpoints
-hub_model_id: roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c</code></pre>
-      <p>Our only addition around Halo is a thin wrapper, <code>train_sft.py</code>, that adds eval-loss early stopping to Halo's stock SFT script, and <code>run_sft.sh</code>, which launches <code>torchrun --nproc_per_node 2</code> and uploads the TensorBoard logs at the end.</p>
+hub_model_id: charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c</code></pre>
+      <p>The only thing we added around Halo is a thin wrapper, <code>train_sft.py</code>, which adds early stopping on eval loss to Halo's stock SFT script, plus <code>run_sft.sh</code>, which launches <code>torchrun --nproc_per_node 2</code> and uploads the TensorBoard logs at the end.</p>
 
-      <h3>What Charlie was fed</h3>
-      <p>Charlie's data, <b>mix v5</b>, has three strands. The idea came from a hard lesson in chapter 09: a model trained only on gap reports forgets the world. So we anchor it with answers <b>in its own voice</b>:</p>
+      <h3>What Charlie learned from</h3>
+      <p>Charlie's data, <b>mix v5</b>, has three strands. The idea came from a hard lesson you'll see in chapter 09: a model trained only on gap reports forgets everything else. So we anchored it with answers <b>in its own voice</b>:</p>
     </div>
     <div class="figs one">
       <div class="fig reveal">
@@ -589,7 +692,7 @@ hub_model_id: roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c</code></pre
         <p class="sub">Three strands. Eval: 173 rows (93 task, 30 legal, 50 general). Test: 95 task rows.</p>
         <div class="legend"><span><i style="background:var(--charlie)"></i>gap reports</span><span><i style="background:var(--base)"></i>legal reasoning</span><span><i style="background:var(--muted)"></i>general</span></div>
         <svg id="c-mix" role="img" aria-label="Training mix: 580 gap reports, 565 legal, 899 general"></svg>
-        <p class="note"><b>Gap reports</b>: Dataset C, the distilled teacher analyses. <b>Legal</b>: gpt-oss-20b's own answers (via OpenRouter, $0.14) to LegalBench, LEXam and AI Act questions, kept only when correct. <b>General</b>: gpt-oss-20b's own answers from <a href="https://huggingface.co/datasets/andyrdt/gpt-oss-20b-rollouts" target="_blank" rel="noopener">andyrdt/gpt-oss-20b-rollouts</a> (ultrachat, oasst1, gsm8k, mbpp, NuminaMath-CoT, WildChat-1M), at low, medium and high effort. WildChat was filtered (mostly ASCII, no emails, deduplicated). One NuminaMath row was dropped for a 12-word overlap with MMLU. Nothing from MMLU, AIReg-Bench or our test split.</p>
+        <p class="note"><b>Gap reports</b>: Dataset C, the filtered teacher analyses. <b>Legal</b>: gpt-oss-20b's own answers (through OpenRouter, $0.14) to LegalBench, LEXam and AI Act questions, kept only when correct. <b>General</b>: gpt-oss-20b's own answers from <a href="https://huggingface.co/datasets/andyrdt/gpt-oss-20b-rollouts" target="_blank" rel="noopener">andyrdt/gpt-oss-20b-rollouts</a> (ultrachat, oasst1, gsm8k, mbpp, NuminaMath-CoT, WildChat-1M), at low, medium and high effort. We filtered WildChat (mostly ASCII, no emails, deduplicated), and dropped one NuminaMath row for a 12-word overlap with MMLU. Nothing came from MMLU, AIReg-Bench or our test split.</p>
       </div>
     </div>
   </div>
@@ -598,52 +701,56 @@ hub_model_id: roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c</code></pre
 <!-- ============ 09 VARIANTS ============ -->
 <section class="band" id="variants">
   <div class="wrap">
-    <p class="eyebrow reveal">09 · Nine variants</p>
-    <h2 class="huge reveal">Every run fixed the last one's mistake.</h2>
-    <p class="lead reveal">We trained ten adapters. Nine of them trained the reasoning we meant to train; v1 was the broken-template run. We chose checkpoints and settings on the <b>eval split and MMLU validation</b>; the final pick between finalists also saw their test scores.</p>
+    <p class="kicker reveal">09 · Every run</p>
+    <h2 class="huge reveal">Each training run fixed the previous run's mistake.</h2>
+    <p class="lead reveal">We trained ten adapters. Nine trained the reasoning we meant them to; v1 was the run with the broken template. We chose checkpoints and settings on the <b>eval split and MMLU validation</b>, and the final pick between finalists also saw their test scores. As you scroll, the charts highlight the run you're reading about.</p>
 
-    <div class="tl">
-      <div class="bad reveal"><b>v1: the model that would not think.</b> <span class="verdict no">went wrong</span><p>Score 0.000. The analysis was masked (chapter 08). We fixed the template copy and wrote a smoke check so it can never happen silently again.</p></div>
-      <div class="reveal"><b>v2: it learned the task, and forgot the world.</b> <span class="verdict ok">went right</span> <span class="verdict no">went wrong</span><p>lr 1e-4. Eval 0.871, a huge jump. But MMLU validation fell from 0.896 to 0.507. And at temperature 1.0 the raw score was only 0.077 because the summary counts did not match the findings, the same flaw we saw in small teachers. A free fix, <code>--recount_summary</code>, rewrites the counts from the findings and took it to 0.649. A sampling sweep (chart below) then set our serving point: temperature 0.3, low effort.</p></div>
-      <div class="reveal"><b>LoRA scaling: a shortcut we tested and dropped.</b> <span class="verdict no">went wrong</span><p>Could we shrink the update to win back knowledge? At 0.75 scale v4 kept 0.817 on the task with MMLU validation 0.809; at 0.5 the task collapsed. Not good enough. We retrained instead.</p></div>
-      <div class="reveal"><b>v3: teach it in its own voice.</b> <span class="verdict ok">went right</span><p>We diagnosed the forgetting: LoRA on the experts plus a fully trained router, a reasoning-effort mismatch, and task style leaking into general answers. Fixes: router-only modules_to_save, lr 5e-5, and 600 of the base model's own general answers. Eval 0.860.</p></div>
-      <div class="reveal"><b>v4: add law in its own voice too.</b> <span class="verdict ok">went right</span><p>565 legal rows answered by gpt-oss-20b itself, kept only when correct. Eval 0.880 (95% CI 0.856 to 0.899), MMLU validation back to 0.785.</p></div>
-      <div class="bad reveal"><b>v5 Alpha and v5 Bravo: too many changes at once.</b> <span class="verdict no">went wrong</span><p>New data, a frozen router, attention-only or lower-lr LoRA, all at the same time. Task score fell to 0.758 and 0.828. We could not tell which change hurt. Lesson: change one thing per run.</p></div>
-      <div class="win reveal"><b>v5 Charlie: one change, the right one.</b> <span class="verdict ok">went right</span><p>v4's exact recipe, only the data swapped to mix v5. Early stop at step 300 (2.34 epochs, about 21 minutes). Eval 0.875 and MMLU validation 0.847: the best balance of any run.</p></div>
-      <div class="reveal"><b>v6 Alpha, v6 Bravo, v7 Alpha: could we do better?</b> <span class="verdict no">did not beat Charlie</span><p>We added hard reasoning questions for weak MMLU subjects. v6 Alpha used Kimi-K3.1-Pro answers: eval 0.885, but MMLU validation crashed to 0.702 (46 of 57 subjects dropped), because another model's voice is a new style to learn. v6 Bravo used gpt-oss-120b's answers instead: 0.865 and 0.834. v7 Alpha moved maths to high effort and added 71 harder rows: 0.872 and 0.835. None beat Charlie on both measures, so Charlie stays.</p></div>
+    <div class="runs">
+      <div class="stick">
+        <div class="fig">
+          <h3>Task score across every run</h3>
+          <p class="sub">Eval split, 102 cases, one run each.</p>
+          <svg id="c-eval" role="img" aria-label="Eval-split task score per run"></svg>
+          <p class="note">v6 Alpha scored 0.885, but it lost far more general knowledge (next chart).</p>
+        </div>
+        <div class="fig">
+          <h3>General knowledge kept</h3>
+          <p class="sub">MMLU validation, 1,531 questions, one run each.</p>
+          <svg id="c-mmlu" role="img" aria-label="MMLU validation per run"></svg>
+          <p class="note">Dashed line: the base model, 0.896. v2's run needed many retries, so treat its 0.507 as rough. Charlie is the only run near the top of both charts.</p>
+        </div>
+      </div>
+      <div class="tl">
+        <div class="bad reveal" data-runs="v1"><b>v1: the model that wouldn't think.</b> <span class="verdict no">went wrong</span><p>Score 0.000. The analysis was masked (chapter 08). We fixed the template and wrote a smoke check so it can't happen silently again.</p></div>
+        <div class="reveal" data-runs="v2"><b>v2: it learned the task and forgot the world.</b> <span class="verdict ok">went right</span> <span class="verdict no">went wrong</span><p>lr 1e-4. Eval 0.871, a big jump. But MMLU validation fell from 0.896 to 0.507. And at temperature 1.0 the raw score was only 0.077, because the summary counts didn't match the findings, the same flaw we saw in the small teachers. The recount (<code>--recount_summary</code>), which rewrites the counts from the findings and costs nothing, took it to 0.649. A sampling sweep (chart below) then set how we serve the model: temperature 0.3, low effort.</p></div>
+        <div class="reveal" data-runs="v2,v4"><b>LoRA scaling: a shortcut we tested and dropped.</b> <span class="verdict no">went wrong</span><p>Could we shrink the update to win back knowledge? At 0.75 scale, v4 kept 0.817 on the task with MMLU validation at 0.809. At 0.5 the task collapsed. That wasn't good enough, so we retrained instead.</p></div>
+        <div class="reveal" data-runs="v3"><b>v3: teach it in its own voice.</b> <span class="verdict ok">went right</span><p>We traced the forgetting to three causes: LoRA on the experts plus a fully trained router, a mismatch in reasoning effort, and task style leaking into general answers. The fixes were router-only modules_to_save, lr 5e-5, and 600 of the base model's own general answers. Eval 0.860.</p></div>
+        <div class="reveal" data-runs="v4"><b>v4: add law in its own voice too.</b> <span class="verdict ok">went right</span><p>We added 565 legal rows answered by gpt-oss-20b itself, kept only when correct. Eval 0.880 (95% CI 0.856 to 0.899), and MMLU validation back to 0.785.</p></div>
+        <div class="bad reveal" data-runs="v5 Alpha,v5 Bravo"><b>v5 Alpha and v5 Bravo: too many changes at once.</b> <span class="verdict no">went wrong</span><p>New data, a frozen router, and attention-only or lower-lr LoRA, all at the same time. The task score fell to 0.758 and 0.828, and we couldn't tell which change hurt. The lesson: change one thing per run.</p></div>
+        <div class="win reveal" data-runs="v5 Charlie"><b>v5 Charlie: one change, the right one.</b> <span class="verdict ok">went right</span><p>v4's exact recipe, with only the data swapped to mix v5. Early stopping ended it at step 300 (2.34 epochs, about 21 minutes). Eval 0.875 and MMLU validation 0.847, the best balance of any run.</p></div>
+        <div class="reveal" data-runs="v6 Alpha,v6 Bravo,v7 Alpha"><b>v6 Alpha, v6 Bravo, v7 Alpha: could we do better?</b> <span class="verdict no">didn't beat Charlie</span><p>We added hard reasoning questions for weak MMLU subjects. v6 Alpha used Kimi-K3.1-Pro's answers: eval 0.885, but MMLU validation crashed to 0.702 (46 of 57 subjects dropped), because another model's voice is a new style to learn. v6 Bravo used gpt-oss-120b's answers instead: 0.865 and 0.834. v7 Alpha moved maths to high effort and added 71 harder rows: 0.872 and 0.835. None beat Charlie on both measures, so Charlie stayed.</p></div>
+      </div>
     </div>
 
     <div class="figs">
-      <div class="fig reveal">
-        <h3>Task score across every run</h3>
-        <p class="sub">Eval split, 102 cases, one run each.</p>
-        <svg id="c-eval" role="img" aria-label="Eval-split task score per run"></svg>
-        <p class="note">v6 Alpha scored 0.885, but lost far more general knowledge (next chart).</p>
-      </div>
-      <div class="fig reveal">
-        <h3>General knowledge kept</h3>
-        <p class="sub">MMLU validation, 1,531 questions, one run each.</p>
-        <svg id="c-mmlu" role="img" aria-label="MMLU validation per run"></svg>
-        <p class="note">Dashed line: the base model, 0.896. v2's run needed many retries, so treat its 0.507 as rough. Charlie is the only run near the top of both charts.</p>
-      </div>
       <div class="fig reveal">
         <h3>The LoRA-scaling shortcut</h3>
         <p class="sub">Eval-split task score by LoRA scale.</p>
         <div class="legend"><span><i style="background:var(--ink-2)"></i>v4</span><span><i style="background:var(--muted)"></i>v2</span></div>
         <svg id="c-lora" role="img" aria-label="Task score by LoRA scale for v2 and v4"></svg>
-        <p class="note">At half scale the task collapses (v2 0.510, v4 0.062). Scaling trades task for knowledge almost one for one; retraining does not have to.</p>
+        <p class="note">At half scale the task collapses (v2 0.510, v4 0.062). Scaling trades task for knowledge almost one for one, and retraining doesn't have to.</p>
       </div>
       <div class="fig reveal">
-        <h3>Finding the serving point</h3>
-        <p class="sub">Eval-split task score of v2 by temperature and reasoning effort.</p>
+        <h3>Finding the serving settings</h3>
+        <p class="sub">v2's eval-split task score by temperature and reasoning effort.</p>
         <svg id="c-heat" role="img" aria-label="Heatmap of task score by temperature and effort"></svg>
-        <p class="note">At 0.6 and below every cell lands between 0.841 and 0.875; at 1.0 the score drops to about 0.7. We serve at 0.3 with low effort (outlined): close to the best cell, and the cheapest effort.</p>
+        <p class="note">At 0.6 and below, every cell lands between 0.841 and 0.875. At 1.0 the score drops to about 0.7. We serve at 0.3 with low effort (outlined): close to the best cell, at the cheapest effort.</p>
       </div>
     </div>
 
     <div class="box reveal">
-      <h4>Picking the checkpoint, honestly</h4>
-      <p>Charlie's run saved checkpoints 180, 240 and 300 near the end. Their eval-split task scores were 0.865, 0.863 and 0.875. The lowest eval loss was at 240, but we picked <b>checkpoint-300</b> by eval task score, since the task score is what we care about and eval loss mixes in the general rows. The test split was not looked at for this choice.</p>
+      <h4>How we picked the checkpoint</h4>
+      <p>Charlie's run saved checkpoints 180, 240 and 300 near the end. Their eval-split task scores were 0.865, 0.863 and 0.875. Eval loss was lowest at 240, but we picked <b>checkpoint-300</b> by eval task score, since that's what we care about and eval loss also mixes in the general rows. We didn't look at the test split for this choice.</p>
     </div>
   </div>
 </section>
@@ -651,37 +758,50 @@ hub_model_id: roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c</code></pre
 <!-- ============ 10 RESULTS ============ -->
 <section class="band alt" id="results">
   <div class="wrap">
-    <p class="eyebrow reveal">10 · Charlie's results</p>
-    <h2 class="huge reveal">Better on every measure that matters.</h2>
-    <p class="lead reveal">Same 102 test cases. Same command. Three seeds each. <b>Charlie wins on all six task measures</b>, every time.</p>
+    <p class="kicker reveal">10 · Results</p>
+    <h2 class="huge reveal">Charlie beats the base model on every task measure.</h2>
+    <p class="lead reveal">Same 102 test cases, same command, three seeds each. <b>Charlie wins on all six task measures</b>, on every seed.</p>
     <div class="figs">
       <div class="fig wide reveal">
-        <h3>Before and after, at a glance</h3>
-        <p class="sub">Each line runs from the base model to Charlie.</p>
+        <h3>Before and after</h3>
+        <p class="sub">Each line runs from the base model to Charlie. Pick a model to see its numbers.</p>
+        <div class="seg" role="group" aria-label="Show values for">
+          <span class="thumb" aria-hidden="true"></span>
+          <button type="button" data-show="b" aria-pressed="false">gpt-oss-20b (base)</button>
+          <button type="button" data-show="c" aria-pressed="true">v5 Charlie</button>
+        </div>
         <div class="legend"><span><i style="background:var(--base)"></i>gpt-oss-20b (base)</span><span><i style="background:var(--charlie)"></i>v5 Charlie</span></div>
         <svg id="c-dumb" role="img" aria-label="Base versus Charlie on six test measures"></svg>
-        <p class="note">Test split, 102 cases, mean of 3 seeds (0, 1, 2), temperature 0.3, low effort. Status accuracy and Macro-F1 are over the five statuses. "Rules" is the evidence-rules part of the score. For false assurance, lower is better.</p>
+        <p class="note">Test split, 102 cases, mean of 3 seeds (0, 1, 2), temperature 0.3, low effort. "Status accuracy" here is the share of scored findings with the right status, across the valid reports. It isn't the same as the raw "status accuracy" in the recount table below. Macro-F1 is over the statuses. "Rules" is the evidence-rules part of the score. For false assurance, lower is better.</p>
       </div>
       <div class="fig reveal">
-        <h3>Not luck. Three seeds, three wins.</h3>
-        <p class="sub">Task score per seed. The tick is the mean.</p>
+        <h3>Three seeds, three wins</h3>
+        <p class="sub">Task score per seed. The tick marks the mean.</p>
         <div class="legend"><span><i style="background:var(--base)"></i>gpt-oss-20b (base)</span><span><i style="background:var(--charlie)"></i>v5 Charlie</span></div>
         <svg id="c-seeds" role="img" aria-label="Task score per seed"></svg>
-        <p class="note">Charlie's worst seed (0.876) is more than double the base's best (0.429). Charlie's seeds sit within 0.018 of each other.</p>
+        <p class="note">Charlie's worst seed (0.876) is more than double the base's best (0.429), and Charlie's seeds sit within 0.018 of each other.</p>
       </div>
       <div class="fig reveal">
-        <h3>It knows every kind of answer</h3>
+        <h3>It gets every kind of answer right more often</h3>
         <p class="sub">F1 per status, mean of 3 seeds.</p>
         <div class="legend"><span><i style="background:var(--base)"></i>gpt-oss-20b (base)</span><span><i style="background:var(--charlie)"></i>v5 Charlie</span></div>
         <svg id="c-f1" role="img" aria-label="F1 per status, base versus Charlie"></svg>
-        <p class="note">The hardest call, "insufficient information", jumps from 0.225 to 0.780. That is the clear spec at work. "Not assessable" scores 0 for both models and is left out.</p>
+        <p class="note">The hardest call, "insufficient information", jumps from 0.225 to 0.780. That's the clear spec at work. "Not assessable" scores 0 for both models and is left out.</p>
       </div>
       <div class="fig wide reveal">
-        <h3>The traps, walked through</h3>
-        <p class="sub">Task score by kind of case, mean of 3 seeds. Hover for the share of valid reports.</p>
+        <h3>The traps, one kind at a time</h3>
+        <p class="sub">Pick a kind of case to see what it tests and how both models did. Mean of 3 seeds on the test split.</p>
+        <div class="tabs" role="tablist" aria-label="Kind of case">
+          <span class="ink" aria-hidden="true"></span>
+        </div>
+        <div class="tabpanel" id="trap-panel" role="tabpanel" aria-live="polite"></div>
+      </div>
+      <div class="fig wide reveal">
+        <h3>All five kinds together</h3>
+        <p class="sub">Task score by kind of case, mean of 3 seeds. Hover to see the share of valid reports.</p>
         <div class="legend"><span><i style="background:var(--base)"></i>gpt-oss-20b (base)</span><span><i style="background:var(--charlie)"></i>v5 Charlie</span></div>
         <svg id="c-kind" role="img" aria-label="Task score by case kind"></svg>
-        <p class="note">Test split: normal 71 cases, clean 9, biometric traps 8, planned traps 8, subtle traps 6. Subtle gaps are still the hardest (0.684), but the base scored only 0.174 there. On four of five kinds, Charlie writes a valid report every single time.</p>
+        <p class="note">Test split: normal 71 cases, clean 9, biometric traps 8, planned traps 8, subtle traps 6. Subtle gaps are still the hardest (0.684), but the base scored only 0.174 there. On four of the five kinds, Charlie writes a valid report every time.</p>
       </div>
     </div>
   </div>
@@ -690,19 +810,19 @@ hub_model_id: roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c</code></pre
 <!-- ============ RIVALS + RECEIPTS ============ -->
 <section class="band black" id="rivals">
   <div class="wrap">
-    <p class="eyebrow reveal">10 · Continued</p>
-    <h2 class="huge reveal">The student beat the teacher.</h2>
-    <p class="lead reveal">On the same 102 cases, scored the same way, <b>Charlie scores 0.887. Its teacher scores 0.833</b>, while writing about 3.7× more tokens.</p>
+    <p class="kicker reveal">10 · Results, continued</p>
+    <h2 class="huge reveal">The student scores higher than its teacher.</h2>
+    <p class="lead reveal">On the same 102 cases, scored the same way, <b>Charlie scores 0.887 and its teacher scores 0.833</b>, while the teacher writes about 3.7× more tokens.</p>
     <div class="figs">
       <div class="fig wide reveal">
         <h3>Leaderboard on the 102 test cases</h3>
-        <p class="sub">Task score, every row with <code>--recount_summary</code> (for the other models, applied to their saved replies; no new calls). Charlie and the base are 3-seed means; the others are single runs.</p>
+        <p class="sub">Task score, every row with <code>--recount_summary</code>. For the other models we applied it to their saved replies, with no new calls. Charlie and the base are 3-seed means; the others are single runs.</p>
         <svg id="c-board" role="img" aria-label="Task score of Charlie and other models"></svg>
-        <p class="note"><b>Fair warning:</b> the other models ran once on their hosts' settings, mostly at temperature 1.0 on Nebius (gpt-oss-20b via OpenRouter), not at our 0.3, so treat the gaps as rough. The teacher's prompt was chosen with test-split scores, so its 0.833 is, if anything, flattering. Nemotron-3.5-Lightning ran out of tokens on 101 of 102 cases.</p>
+        <p class="note"><b>Fair warning:</b> the other models ran once on their hosts' settings, mostly at temperature 1.0 on Nebius (gpt-oss-20b through OpenRouter), not at our 0.3, so treat the gaps between rows as rough. The teacher's prompt was chosen with test-split scores, so if anything its 0.833 is flattering. Nemotron-3.5-Lightning ran out of tokens on 101 of 102 cases.</p>
       </div>
       <div class="fig wide reveal">
         <h3>With and without the recount</h3>
-        <p class="sub">Same 102 test cases. Raw: the examiner on the model's own reply. Status accuracy: share of requirements whose status matches gold, on the raw reply, with no validity check.</p>
+        <p class="sub">The same 102 test cases. Raw score: the examiner run on the model's own reply. Status accuracy, raw: the share of requirements whose status matches the right one, on the raw reply, with no validity check (a reply that doesn't parse counts as all wrong).</p>
         <div class="tw"><table>
           <thead><tr><th>Model</th><th class="num">Raw score</th><th class="num">With recount</th><th class="num">Status accuracy, raw</th></tr></thead>
           <tbody>
@@ -716,26 +836,26 @@ hub_model_id: roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c</code></pre
             <tr><td>gpt-oss-20b base (3 seeds, 0.3)</td><td class="num">0.141</td><td class="num">0.411</td><td class="num">0.622</td></tr>
           </tbody>
         </table></div>
-        <p class="note"><b>The catch, in plain numbers:</b> the examiner marks a whole report invalid if its summary counts disagree with its own findings, and Charlie miscounts often. On seed 0, all 85 of its invalid raw reports fail only that check, by a median of 2. So on raw replies Charlie scores 0.152, barely above the base. Its rulings are right, though: 0.914 of its statuses match gold, the best of any model here. The recount is a fixed step in code that sets the summary from the findings, the same for every model, and it relaxes no other check. In a real product you would compute that tally in code too. Script: <code>competition/Benchmarking/status_accuracy.py</code>.</p>
+        <p class="note"><b>The catch, in plain numbers:</b> the examiner marks a whole report invalid if its summary counts disagree with its own findings, and Charlie miscounts often. On seed 0, all 85 of its invalid raw reports fail only that check, and they're off by a median of 2. So on raw replies Charlie scores 0.152, barely above the base. Its rulings are right, though: 0.914 of its statuses match, the best of any model here. The recount is a fixed step in code that sets the summary from the findings. It's the same for every model and relaxes no other check. In a real product you'd compute that tally in code too. Script: <code>competition/Benchmarking/status_accuracy.py</code>.</p>
       </div>
       <div class="fig reveal">
-        <h3>Higher score, fewer words</h3>
+        <h3>A higher score from fewer words</h3>
         <p class="sub">Task score against average output tokens per case.</p>
         <div class="legend"><span><i style="background:var(--charlie)"></i>v5 Charlie</span><span><i style="background:var(--base)"></i>base (range over seeds)</span><span><i style="background:var(--muted)"></i>other models</span></div>
         <svg id="c-scatter" role="img" aria-label="Score versus output tokens"></svg>
-        <p class="note">Top-left is best. Output tokens include the reasoning. Nemotron (score 0) is left out.</p>
+        <p class="note">Top left is best. Output tokens include the reasoning. Nemotron (score 0) is left out.</p>
       </div>
       <div class="fig reveal">
-        <h3>Thinks less, rules better</h3>
+        <h3>Less thinking, better verdicts</h3>
         <p class="sub">Average tokens per test case.</p>
         <svg id="c-tokens" role="img" aria-label="Thinking and output tokens, Charlie versus teacher"></svg>
-        <p class="note">Charlie's longest reasoning on any case: 1,433 tokens. The teacher's: 18,504. About 9× less thinking, a better score. Distilling the written analysis instead of the raw thoughts paid off.</p>
+        <p class="note">Charlie's longest reasoning on any case was 1,433 tokens, and the teacher's was 18,504. That's about 9× less thinking for a better score. Training on the written analysis instead of the raw thoughts paid off.</p>
       </div>
     </div>
 
     <div class="article reveal">
-      <h3>Don't take our word. Read its own.</h3>
-      <p>Held-out test case s3333-0440, a fictional asylum-review system. Charlie's reasoning and one of its 20 findings, <b>verbatim</b>. Notice the reasoning: it establishes the facts, classifies the system, then applies the clear rule line by line, exactly the shape we distilled, with no spec in its prompt.</p>
+      <h3>Read Charlie's own words</h3>
+      <p>This is held-out test case s3333-0440, a made-up asylum-review system. Below are Charlie's reasoning and one of its 20 findings, <b>word for word</b>. Look at the reasoning: it sets out the facts, classifies the system, then applies the clear rule line by line. That's exactly the shape we trained, with no spec in its prompt.</p>
     </div>
     <div class="shot reveal" role="img" aria-label="Charlie's reasoning and a finding on test case s3333-0440">
       <div class="device">
@@ -761,42 +881,43 @@ AIA-13-3 | Instructions give purpose, technical features, changes, oversight, ..
 <!-- ============ 11 PRICE ============ -->
 <section class="band alt" id="price">
   <div class="wrap">
-    <p class="eyebrow reveal">11 · The honest price</p>
-    <h2 class="huge reveal">Nothing is free. Here is the bill.</h2>
-    <p class="lead reveal">Specialising costs some general knowledge. We measured exactly how much, and where. <b>MMLU test: 0.840 → 0.794.</b></p>
+    <p class="kicker reveal">11 · The cost</p>
+    <h2 class="huge reveal">Specialising cost some general knowledge. Here's how much.</h2>
+    <p class="lead reveal">We measured exactly how much, and where. <b>MMLU test: 0.840 → 0.794.</b></p>
     <div class="figs">
       <div class="fig reveal">
         <h3>MMLU test across the finalists</h3>
         <p class="sub">14,042 questions, one run each.</p>
         <svg id="c-mmlut" role="img" aria-label="MMLU test accuracy per model"></svg>
-        <p class="note">Dashed line: base, 0.840. Charlie keeps 94.5% of it. MMLU was never trained on, and MMLU test never chose a model.</p>
+        <p class="note">Dashed line: the base, 0.840. Charlie keeps 94.5% of it. We never trained on MMLU, and we never used MMLU test to choose a model.</p>
       </div>
       <div class="fig reveal">
         <h3>Where the points went</h3>
-        <p class="sub">Biggest drops on MMLU validation, base to Charlie, in accuracy points.</p>
+        <p class="sub">The biggest drops on MMLU validation from base to Charlie, in accuracy points.</p>
         <svg id="c-drop" role="img" aria-label="Largest MMLU subject drops"></svg>
-        <p class="note">76 of 1,531 validation answers were lost. On high-school maths, Charlie's reasoning grew from 526 to 1,360 tokens.</p>
+        <p class="note">Charlie lost 76 of 1,531 validation answers. On high-school maths, its reasoning grew from 526 to 1,360 tokens.</p>
       </div>
       <div class="fig reveal">
         <h3>Long answers are where it slips</h3>
         <p class="sub">Charlie's MMLU validation accuracy by answer length.</p>
         <svg id="c-len" role="img" aria-label="Accuracy by answer length"></svg>
-        <p class="note">Short answers stay sharp. Past 1,000 tokens, accuracy falls to 0.41. This tells the next run exactly what to fix.</p>
+        <p class="note">Short answers stay sharp. Past 1,000 tokens, accuracy falls to 0.41. That tells the next run exactly what to fix.</p>
       </div>
       <div class="fig reveal">
-        <h3>A bonus: expert agreement held</h3>
+        <h3>Agreement with experts held up</h3>
         <p class="sub">AIReg-Bench, weighted κ against expert ratings, one run each.</p>
         <svg id="c-aireg" role="img" aria-label="AIReg-Bench kappa per model"></svg>
-        <p class="note">Dashed line: base, 0.744. Never trained on, never used to choose. v7 Alpha's 0.820 counts only the 111 of 120 items it parsed; Charlie parsed 119.</p>
+        <p class="note">Dashed line: the base, 0.744. Never trained on and never used to choose. v7 Alpha's 0.820 counts only the 111 of 120 items it parsed; Charlie parsed 119.</p>
       </div>
     </div>
     <div class="box reveal">
-      <h4>Limits, plainly</h4>
-      <p>The cases and gold labels are synthetic, and nothing here is legal advice. False assurance fell by two thirds, not to zero: 12.0%. MMLU and AIReg-Bench are single runs. Checkpoint-300 was chosen by eval-split task score, not by lowest eval loss (checkpoint-240). We did not run the RL stage of Deliberative Alignment. The 0.887 depends on <code>--recount_summary</code>: on raw replies Charlie scores 0.152 against the base's 0.141, because it miscounts its own summary (its statuses are right: 0.914 against 0.622). The test split was never trained on, but six finalists were scored on it before we picked Charlie, so 0.887 is somewhat optimistic. General knowledge drops: MMLU test 0.840 to 0.794, worst on high-school mathematics (0.99 to 0.69).</p>
+      <h4>The limits, plainly</h4>
+      <p>The cases and their right answers are synthetic, and nothing here is legal advice. False assurance fell by two thirds, not to zero: it's 12.0%. MMLU and AIReg-Bench are single runs. We chose checkpoint-300 by eval-split task score, not by lowest eval loss (checkpoint-240). We didn't run the RL stage of Deliberative Alignment.</p>
+      <p>The 0.887 depends on <code>--recount_summary</code>. On raw replies Charlie scores 0.152 against the base's 0.141, because it miscounts its own summary, even though its statuses are right (0.914 against 0.622). The test split was never trained on, but we scored six finalists on it before picking Charlie, so 0.887 is somewhat optimistic. General knowledge drops: MMLU test goes from 0.840 to 0.794, worst on high-school mathematics (0.99 to 0.69).</p>
     </div>
     <div class="box reveal">
-      <h4>What we would do next</h4>
-      <p>Finish the method. The examiner is already a spec-aware reward: valid JSON, exact quotes, inverse-frequency status credit, and a penalty for false assurance. Halo ships an offline GRPO path (<code>scripts/training/grpo/offline.py</code>), so the next step is stage four of the paper: GRPO from Charlie with the examiner as reward, aimed squarely at the remaining 12% of false assurance, and a length penalty for the long general answers where Charlie slips.</p>
+      <h4>What we'd do next</h4>
+      <p>Finish the method. The examiner already works as a reward that knows the spec: valid JSON, exact quotes, status credit weighted by rarity, and a penalty for false assurance. Halo ships an offline GRPO path (<code>scripts/training/grpo/offline.py</code>), so the next step is stage four of the paper. That means GRPO from Charlie with the examiner as the reward, aimed at the remaining 12% of false assurance, plus a length penalty for the long general answers where Charlie slips.</p>
     </div>
   </div>
 </section>
@@ -804,12 +925,12 @@ AIA-13-3 | Instructions give purpose, technical features, changes, oversight, ..
 <!-- ============ 12 OPEN / REPRODUCE ============ -->
 <section class="band" id="open">
   <div class="wrap">
-    <p class="eyebrow reveal">12 · Reproduce it</p>
-    <h2 class="huge reveal">Every model. Every dataset. Every command.</h2>
+    <p class="kicker reveal">12 · Reproduce it</p>
+    <h2 class="huge reveal">Every model, dataset and command, so you can run it yourself.</h2>
     <p class="lead reveal">Ten adapters, the datasets, and a decision log with every job id. <b>Stock Halo 1.3.0, nothing changed.</b></p>
 
     <div class="article reveal">
-      <p>All code lives in <code>competition/</code> of <a href="https://github.com/Abhinav330/halo" target="_blank" rel="noopener">github.com/Abhinav330/halo</a>, and every decision and dropped option is in <code>competition/DECISION_LOG.md</code>. Commands run from the repo root with the <code>hf</code> CLI logged in (<code>$HF_TOKEN</code>) and API keys for Nebius and OpenRouter in your own environment. You can skip steps 1 to 3 and pull our published datasets instead.</p>
+      <p>All the code lives in <code>competition/</code> of <a href="https://github.com/Abhinav330/halo" target="_blank" rel="noopener">github.com/Abhinav330/halo</a>, and every decision and dropped option is in <code>competition/DECISION_LOG.md</code>. Run the commands from the repo root, with the <code>hf</code> CLI logged in (<code>$HF_TOKEN</code>) and your own Nebius and OpenRouter API keys in your environment. You can skip steps 1 to 3 and pull our published datasets instead.</p>
 
       <h3><span class="n">Step 1</span>Build the rulebook and the cases</h3>
 <pre><code>python -I competition/Datasets/Dataset_A/dataset_builder.py      # Dataset A, 315 requirements
@@ -842,7 +963,7 @@ hf jobs run --detach --name gptoss20b-sft-v5c --flavor h200x2 --timeout 4h \
   --secrets HF_TOKEN -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
   -e SFT_CONFIG=gptoss-20b-lora-h200-v5c.yaml -v ./competition/Train/SFT:/configs:ro \
   public.ecr.aws/whitecircle/halo:hopper-1.3.0 \
-  -- bash /configs/run_sft.sh roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c</code></pre>
+  -- bash /configs/run_sft.sh charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c</code></pre>
 
       <h3><span class="n">Step 6</span>Merge the adapter onto the BF16 base (CPU job)</h3>
 <pre><code>hf jobs run --detach --name gptoss20b-merge --flavor cpu-xl --timeout 2h --secrets HF_TOKEN \
@@ -867,7 +988,7 @@ python Examiner/run_eval.py --name &lt;evaluation-folder&gt; --score_only</code>
 
     <div class="box reveal" id="platforms">
       <h4>Platforms used</h4>
-      <p>Usage below is counted from our own files: the token counts every API reply logged, and the job durations Hugging Face reports. Spend is from each platform's billing page.</p>
+      <p>We counted usage from our own files: the token counts every API reply logged, and the job durations Hugging Face reports. Spend comes from each platform's billing page.</p>
       <div class="tw"><table>
         <thead><tr><th>Platform</th><th>What it did</th><th class="num">Usage</th><th class="num">Spend</th><th>Code</th></tr></thead>
         <tbody>
@@ -881,17 +1002,17 @@ python Examiner/run_eval.py --name &lt;evaluation-folder&gt; --score_only</code>
 
     <div class="cards">
       <div class="reveal"><h4>Nebius Token Factory</h4><p>Best-use track.</p><ul>
-        <li>DeepSeek-V4-Pro wrote all 1,016 system documents. It hid the gaps as asked; gpt-oss-120b leaked them.</li>
-        <li>DeepSeek-V4.1-Flash-1017 was the teacher: its gated analyses are the 580 gap-report rows.</li>
+        <li>DeepSeek-V4-Pro wrote all 1,016 system documents. It hid the gaps as asked, where gpt-oss-120b gave them away.</li>
+        <li>DeepSeek-V4.1-Flash-1017 was the teacher. Its filtered analyses are the 580 gap-report rows.</li>
         <li>The 7-model teacher trial and the rival baselines on the test split.</li>
-        <li>Kimi-K3.1-Pro wrote and audited the hard questions of v6 and v7.</li></ul></div>
+        <li>Kimi-K3.1-Pro wrote and checked the hard questions of v6 and v7.</li></ul></div>
       <div class="reveal"><h4>OpenRouter</h4><p>Best-use track.</p><ul>
         <li>gpt-oss-20b ran the base-model baselines.</li>
-        <li>gpt-oss-20b answered the legal questions: 565 correct answers kept in mix v5.</li>
+        <li>gpt-oss-20b answered the legal questions, and 565 correct answers went into mix v5.</li>
         <li>gpt-oss-120b answered the extra reasoning questions of v6 Bravo and v7 Alpha.</li></ul></div>
       <div class="reveal"><h4>Hugging Face</h4><p>Jobs, Hub and Spaces.</p><ul>
         <li>Jobs ran every SFT run (2× H200, stock Halo image), every merge and every evaluation (1× H200, vLLM 0.32.0).</li>
-        <li>The Hub holds every model, dataset and evaluation output, public.</li>
+        <li>The Hub holds every model, dataset and evaluation output, all public.</li>
         <li>Spaces hosts this page.</li></ul></div>
     </div>
 
@@ -900,16 +1021,16 @@ python Examiner/run_eval.py --name &lt;evaluation-folder&gt; --score_only</code>
       <div class="tw"><table>
         <thead><tr><th>What</th><th>Repository</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>v5 Charlie (submitted, checkpoint-300)</td><td><a href="https://huggingface.co/roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c" target="_blank" rel="noopener">roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c</a></td></tr>
-          <tr><td>Base weights (BF16 export of openai/gpt-oss-20b)</td><td><a href="https://huggingface.co/roger33303/gpt-oss-20b-BF16" target="_blank" rel="noopener">roger33303/gpt-oss-20b-BF16</a></td></tr>
-          <tr><td>v1, v2, v3, v4</td><td><a href="https://huggingface.co/roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora" target="_blank" rel="noopener">…-sft-lora</a>, <a href="https://huggingface.co/roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2" target="_blank" rel="noopener">-v2</a>, <a href="https://huggingface.co/roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v3" target="_blank" rel="noopener">-v3</a>, <a href="https://huggingface.co/roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v4" target="_blank" rel="noopener">-v4</a></td></tr>
-          <tr><td>v5 Alpha, v5 Bravo</td><td><a href="https://huggingface.co/roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5a" target="_blank" rel="noopener">…-v5a</a>, <a href="https://huggingface.co/roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5b" target="_blank" rel="noopener">-v5b</a></td></tr>
-          <tr><td>v6 Alpha, v6 Bravo, v7 Alpha</td><td><a href="https://huggingface.co/roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v6" target="_blank" rel="noopener">…-v6</a>, <a href="https://huggingface.co/roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v6b" target="_blank" rel="noopener">-v6b</a>, <a href="https://huggingface.co/roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v7" target="_blank" rel="noopener">-v7</a></td></tr>
-          <tr><td>Dataset A, rulebook</td><td><a href="https://huggingface.co/datasets/roger33303/eu-ai-act-rulebook" target="_blank" rel="noopener">roger33303/eu-ai-act-rulebook</a></td></tr>
-          <tr><td>Dataset B, cases (eval data: split test)</td><td><a href="https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-cases" target="_blank" rel="noopener">roger33303/halo-eu-ai-act-gap-cases</a></td></tr>
-          <tr><td>Dataset C, teacher gap reports</td><td><a href="https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-dataset-sft" target="_blank" rel="noopener">roger33303/halo-eu-ai-act-gap-dataset-sft</a></td></tr>
-          <tr class="hl"><td>Mix v5, Charlie's training data</td><td><a href="https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v5" target="_blank" rel="noopener">roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v5</a></td></tr>
-          <tr><td>Other mixes (v3, v4, v6, v6 Bravo, v7)</td><td><a href="https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-dataset-sft-mix" target="_blank" rel="noopener">…-sft-mix</a>, <a href="https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v4" target="_blank" rel="noopener">-v4</a>, <a href="https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v6" target="_blank" rel="noopener">-v6</a>, <a href="https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v6b" target="_blank" rel="noopener">-v6b</a>, <a href="https://huggingface.co/datasets/roger33303/halo-eu-ai-act-gap-dataset-sft-mix-v7" target="_blank" rel="noopener">-v7</a></td></tr>
+          <tr class="hl"><td>v5 Charlie (submitted, checkpoint-300)</td><td><a href="https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c" target="_blank" rel="noopener">charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c</a></td></tr>
+          <tr><td>Base weights (BF16 export of openai/gpt-oss-20b)</td><td><a href="https://huggingface.co/charlie-halo/gpt-oss-20b-BF16" target="_blank" rel="noopener">charlie-halo/gpt-oss-20b-BF16</a></td></tr>
+          <tr><td>v1, v2, v3, v4</td><td><a href="https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora" target="_blank" rel="noopener">…-sft-lora</a>, <a href="https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2" target="_blank" rel="noopener">-v2</a>, <a href="https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v3" target="_blank" rel="noopener">-v3</a>, <a href="https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v4" target="_blank" rel="noopener">-v4</a></td></tr>
+          <tr><td>v5 Alpha, v5 Bravo</td><td><a href="https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5a" target="_blank" rel="noopener">…-v5a</a>, <a href="https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5b" target="_blank" rel="noopener">-v5b</a></td></tr>
+          <tr><td>v6 Alpha, v6 Bravo, v7 Alpha</td><td><a href="https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v6" target="_blank" rel="noopener">…-v6</a>, <a href="https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v6b" target="_blank" rel="noopener">-v6b</a>, <a href="https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v7" target="_blank" rel="noopener">-v7</a></td></tr>
+          <tr><td>Dataset A, rulebook</td><td><a href="https://huggingface.co/datasets/charlie-halo/eu-ai-act-rulebook" target="_blank" rel="noopener">charlie-halo/eu-ai-act-rulebook</a></td></tr>
+          <tr><td>Dataset B, cases (eval data: split test)</td><td><a href="https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-cases" target="_blank" rel="noopener">charlie-halo/halo-eu-ai-act-gap-cases</a></td></tr>
+          <tr><td>Dataset C, teacher gap reports</td><td><a href="https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-dataset-sft" target="_blank" rel="noopener">charlie-halo/halo-eu-ai-act-gap-dataset-sft</a></td></tr>
+          <tr class="hl"><td>Mix v5, Charlie's training data</td><td><a href="https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v5" target="_blank" rel="noopener">charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v5</a></td></tr>
+          <tr><td>Other mixes (v3, v4, v6, v6 Bravo, v7)</td><td><a href="https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix" target="_blank" rel="noopener">…-sft-mix</a>, <a href="https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v4" target="_blank" rel="noopener">-v4</a>, <a href="https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v6" target="_blank" rel="noopener">-v6</a>, <a href="https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v6b" target="_blank" rel="noopener">-v6b</a>, <a href="https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v7" target="_blank" rel="noopener">-v7</a></td></tr>
         </tbody>
       </table></div>
     </div>
@@ -920,7 +1041,8 @@ python Examiner/run_eval.py --name &lt;evaluation-folder&gt; --score_only</code>
         <li>M. Y. Guan et al., <i>Deliberative Alignment: Reasoning Enables Safer Language Models</i>, OpenAI, 2024, <a href="https://arxiv.org/abs/2412.16339" target="_blank" rel="noopener">arXiv:2412.16339</a>. The method we follow.</li>
         <li>Regulation (EU) 2024/1689 (AI Act), text via the <a href="https://artificialintelligenceact.eu/ai-act-explorer/" target="_blank" rel="noopener">AI Act Explorer</a>, reused under Commission Decision 2011/833/EU.</li>
         <li><a href="https://huggingface.co/openai/gpt-oss-20b" target="_blank" rel="noopener">openai/gpt-oss-20b</a>, Apache-2.0. Base model.</li>
-        <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017" target="_blank" rel="noopener">deepseek-ai/DeepSeek-V4.1-Flash-1017</a>, MIT, rev <code>08c8657f</code>. Teacher. DeepSeek-V4-Pro (MIT) wrote the cases.</li>
+        <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017" target="_blank" rel="noopener">deepseek-ai/DeepSeek-V4.1-Flash-1017</a>, MIT, rev <code>08c8657f</code>. Teacher. DeepSeek-V4-Pro (MIT), on Nebius Token Factory, wrote every case document, including the eval and test splits.</li>
+        <li>Claude (Anthropic) wrote the plain-words requirement topics in <code>competition/Datasets/Dataset_B/topics_human_reviewed.json</code> from the requirement text, and a person reviewed them line by line. Claude Code was also our coding agent.</li>
         <li><a href="https://huggingface.co/datasets/nguha/legalbench" target="_blank" rel="noopener">nguha/legalbench</a> (CC BY 4.0 and MIT tasks only, rev <code>daec8237</code>), <a href="https://huggingface.co/datasets/LEXam-Benchmark/LEXam" target="_blank" rel="noopener">LEXam-Benchmark/LEXam</a> (CC BY 4.0, rev <code>31e57ae3</code>), <a href="https://huggingface.co/datasets/safelegalaidata/eu-ai-act-structured" target="_blank" rel="noopener">safelegalaidata/eu-ai-act-structured</a> (CC BY 4.0, rev <code>496758fd</code>). Legal prompts.</li>
         <li><a href="https://huggingface.co/datasets/andyrdt/gpt-oss-20b-rollouts" target="_blank" rel="noopener">andyrdt/gpt-oss-20b-rollouts</a>, MIT, rev <code>b99dc32</code>. Base-model general answers.</li>
         <li><a href="https://github.com/whitecircle/halo" target="_blank" rel="noopener">Halo</a> 1.3.0 by White Circle. Training framework, used unchanged.</li>
@@ -929,26 +1051,29 @@ python Examiner/run_eval.py --name &lt;evaluation-folder&gt; --score_only</code>
     </div>
   </div>
 </section>
+</main>
 
 <footer class="footer">Team lead: <a href="https://github.com/Abhinav330" target="_blank" rel="noopener">@Abhinav330</a> · Teammate: <a href="https://github.com/KrishnamRaja-Hub" target="_blank" rel="noopener">@KrishnamRaja-Hub</a> · Coding agent: Claude Code (claude-opus-5-5)<br>Halo competition, December 2026 · track ft-gpt-oss · best use: Nebius, OpenRouter</footer>
 
-
 <div id="tip" role="tooltip"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
 <script>
 const NS="http://www.w3.org/2000/svg";
 const $=id=>document.getElementById(id);
 let CUR=document.documentElement;const css=v=>getComputedStyle(CUR).getPropertyValue(v).trim(); // reads the current chart scope, so charts on black bands get dark tokens
 const COL={c:"--charlie",b:"--base",m:"--muted",i:"--ink-2"};
 const tip=$("tip");
+let tipMove=(x,y)=>{tip.style.transform=`translate(${x}px,${y}px)`};
 function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
-function txt(parent,attrs,s){el("text",attrs,parent).textContent=s}
+function txt(parent,attrs,s){return Object.assign(el("text",attrs,parent),{textContent:s})}
 function hover(node,html){
-  const show=ev=>{tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.min(ev.clientX+14,innerWidth-285)+"px";tip.style.top=(ev.clientY+14)+"px"};
+  const show=ev=>{tip.innerHTML=html;tip.style.opacity=1;tipMove(Math.min(ev.clientX+14,innerWidth-285),ev.clientY+14)};
   node.addEventListener("pointermove",show);node.addEventListener("pointerdown",show);
   node.addEventListener("pointerleave",()=>tip.style.opacity=0);
 }
-function start(id){const svg=$(id);svg.innerHTML="";CUR=svg;const p=svg.parentElement,cs=getComputedStyle(p);return [svg,Math.max(260,p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))]}
+function start(id){const svg=$(id);svg.innerHTML="";CUR=svg;const p=svg.parentElement,cs=getComputedStyle(p);return [svg,Math.max(200,p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))]}
 function size(svg,W,H){svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("width",W);svg.setAttribute("height",H)}
 function bar(svg,x0,y,w,h,fill){const r=Math.min(4,w/2,h/2);if(w<=0)return;
   el("path",{d:`M${x0},${y} h${w-r} a${r},${r} 0 0 1 ${r},${r} v${h-2*r} a${r},${r} 0 0 1 ${-r},${r} h${-(w-r)} z`,fill},svg)}
@@ -977,17 +1102,18 @@ const AIREG=[["gpt-oss-20b (base)",0.744,"b",""],["v3",0.624,"m",""],["v4",0.787
 
 // ---------- generic horizontal bars ----------
 function hbar(id,rows,o={}){
-  const [svg,W]=start(id),N=W<540,max=o.max??1,fmt=o.fmt||f3;
+  const [svg,W]=start(id),N=W<(o.minW||540),max=o.max??1,fmt=o.fmt||f3;
   const L=N?4:(o.L||150),R=o.R||58,rowH=N?44:(o.rowH||30),T=o.ref!=null?24:6,H=T+rows.length*rowH+26;size(svg,W,H);
   const x=v=>L+Math.max(0,v)/max*(W-L-R);
   (o.ticks||[0,.25,.5,.75,1].map(t=>t*max)).forEach(t=>{el("line",{x1:x(t),x2:x(t),y1:T,y2:H-22,class:"grid"},svg);
     txt(svg,{x:x(t),y:H-6,"text-anchor":"middle",class:"lbl"},(o.tick||(t=>+t.toFixed(2)))(t))});
   rows.forEach(([label,v,k,extra],i)=>{
+    const g=el("g",{"data-row":label},svg);
     const y=T+i*rowH,bh=14,by=N?y+rowH-bh-6:y+(rowH-bh)/2,strong=k==="c"||k==="b";
-    txt(svg,N?{x:L,y:by-6,class:"lbl",style:strong?"fill:var(--ink);font-weight:600":""}:{x:L-10,y:by+bh/2+4,"text-anchor":"end",class:"lbl",style:strong?"fill:var(--ink);font-weight:600":""},label);
-    bar(svg,L,by,x(v)-L,bh,css(COL[k]||"--muted"));
-    txt(svg,{x:x(v)+6,y:by+bh/2+4,class:"val"},fmt(v));
-    hover(el("rect",{x:0,y,width:W,height:rowH,class:"hit"},svg),`<b>${label}</b><br>${o.what}: ${fmt(v)}${extra?"<br>"+extra:""}`);
+    txt(g,N?{x:L,y:by-6,class:"lbl",style:strong?"fill:var(--ink);font-weight:600":""}:{x:L-10,y:by+bh/2+4,"text-anchor":"end",class:"lbl",style:strong?"fill:var(--ink);font-weight:600":""},label);
+    bar(g,L,by,x(v)-L,bh,css(COL[k]||"--muted"));
+    txt(g,{x:x(v)+6,y:by+bh/2+4,class:"val"},fmt(v));
+    hover(el("rect",{x:0,y,width:W,height:rowH,class:"hit"},g),`<b>${label}</b><br>${o.what}: ${fmt(v)}${extra?"<br>"+extra:""}`);
   });
   if(o.ref!=null){el("line",{x1:x(o.ref),x2:x(o.ref),y1:T-6,y2:H-22,stroke:css("--ink-2"),"stroke-dasharray":"4 3","stroke-width":1.5},svg);
     txt(svg,{x:x(o.ref),y:13,"text-anchor":"middle",class:"lbl",style:"font-size:11.5px"},o.refLabel)}
@@ -1008,6 +1134,8 @@ function grouped(id,cats,o={}){
   });
 }
 
+// ---------- before/after dumbbell, with a ring on the model picked in the toggle ----------
+let SHOW="c";
 function dumbbell(){
   const [svg,W]=start("c-dumb"),N=W<560,L=N?48:150,R=64,rowH=N?54:40,T=8,H=T+MEAS.length*rowH+26;size(svg,W,H);
   const x=v=>L+v*(W-L-R);
@@ -1017,15 +1145,18 @@ function dumbbell(){
     if(N)txt(svg,{x:0,y:y-14,class:"lbl",style:"fill:var(--ink)"},name+(hi?"":" (lower is better)"));
     else{txt(svg,{x:L-14,y:y+4,"text-anchor":"end",class:"lbl",style:"fill:var(--ink)"},name);
       if(!hi)txt(svg,{x:L-14,y:y+17,"text-anchor":"end",class:"lbl",style:"font-size:10.5px;fill:var(--ink-3)"},"lower is better")}
-    el("line",{x1:x(b),x2:x(c),y1:y,y2:y,stroke:css("--ink-3"),"stroke-width":2},svg);
+    el("line",{x1:x(b),x2:x(c),y1:y,y2:y,stroke:css("--ink-3"),"stroke-width":2,class:"link"},svg);
     el("circle",{cx:x(b),cy:y,r:7,fill:css("--base"),stroke:css("--card"),"stroke-width":2},svg);
     el("circle",{cx:x(c),cy:y,r:7,fill:css("--charlie"),stroke:css("--card"),"stroke-width":2},svg);
+    el("circle",{class:"ring",cx:x(SHOW==="c"?c:b),cy:y,r:12,fill:"none",stroke:css(SHOW==="c"?"--charlie":"--base"),"stroke-width":2,"data-xb":x(b),"data-xc":x(c)},svg);
     const lo=Math.min(b,c),h=Math.max(b,c);
-    txt(svg,{x:x(lo)-12,y:y+4,"text-anchor":"end",class:"lbl",style:lo===c?"fill:var(--ink);font-weight:600":""},f3(lo));
-    txt(svg,{x:x(h)+12,y:y+4,class:"lbl",style:h===c?"fill:var(--ink);font-weight:600":""},f3(h));
+    txt(svg,{x:x(lo)-20,y:y+4,"text-anchor":"end",class:"lbl","data-side":lo===c?"c":"b"},f3(lo));
+    txt(svg,{x:x(h)+20,y:y+4,class:"lbl","data-side":h===c?"c":"b"},f3(h));
     hover(el("rect",{x:0,y:y-rowH/2,width:W,height:rowH,class:"hit"},svg),`<b>${name}</b><br>base ${f3(b)} → Charlie ${f3(c)}${hi?"":"<br>lower is better"}`);
   });
+  styleSides(svg);
 }
+function styleSides(svg){svg.querySelectorAll("text[data-side]").forEach(t=>{const on=t.dataset.side===SHOW;t.style.fill=on?"var(--ink)":"var(--ink-3)";t.style.fontWeight=on?"700":"400"})}
 
 function seeds(){
   const [svg,W]=start("c-seeds"),N=W<560,L=N?8:130,R=24,H=N?176:156;size(svg,W,H);
@@ -1077,7 +1208,7 @@ function lora(){
 
 function heat(){
   const [svg,W]=start("c-heat"),L=64,T=26,R=6,cw=(W-L-R)/3,ch=46,H=T+4*ch+30;size(svg,W,H);
-  const lo=0.68,hi=0.88,c=css("--charlie"),dark=matchMedia("(prefers-color-scheme: dark)").matches;
+  const lo=0.68,hi=0.88,c=css("--charlie"),dark=!!svg.closest(".black")||document.documentElement.dataset.theme==="dark";
   EFF.forEach((e,j)=>txt(svg,{x:L+j*cw+cw/2,y:16,"text-anchor":"middle",class:"lbl",style:"fill:var(--ink)"},e));
   txt(svg,{x:(L+W-R)/2,y:H-6,"text-anchor":"middle",class:"lbl",style:"fill:var(--ink-3)"},"reasoning effort (columns) · temperature (rows)");
   TEMPS.forEach((t,i)=>{txt(svg,{x:L-10,y:T+i*ch+ch/2+4,"text-anchor":"end",class:"lbl",style:"fill:var(--ink)"},"temp "+t);
@@ -1103,6 +1234,15 @@ function mix(){
   });
 }
 
+// the run charts sit side by side with the run story on wide, tall screens
+const RUNS_WIDE=matchMedia("(min-width:981px) and (min-height:821px)");
+let ACTIVE_RUNS=null;
+function markRuns(){
+  ["c-eval","c-mmlu"].forEach(id=>$(id).querySelectorAll("g[data-row]").forEach(g=>{
+    const on=ACTIVE_RUNS&&ACTIVE_RUNS.includes(g.dataset.row);
+    g.classList.toggle("hot",!!on);g.classList.toggle("dim",!!ACTIVE_RUNS&&!on)}));
+}
+
 function draw(){
   dumbbell();seeds();
   grouped("c-f1",F1.map(r=>[r[0],r[1],r[2]]),{L:170});
@@ -1110,8 +1250,10 @@ function draw(){
   hbar("c-board",BOARD,{what:"Task score",L:280});
   scatter();
   hbar("c-tokens",TOK,{what:"Tokens per case",max:12000,fmt:int,ticks:[0,4000,8000,12000],tick:t=>t?(t/1000)+"k":"0",L:130,R:62});
-  hbar("c-eval",RUNS.map(r=>[r[0],r[1],r[0]==="v5 Charlie"?"c":"m",r[0]==="v1"?"masking bug: no reasoning trained":""]),{what:"Eval-split task score",L:80});
-  hbar("c-mmlu",RUNS.filter(r=>r[2]!=null).map(r=>[r[0],r[2],r[0]==="v5 Charlie"?"c":"m",r[0]==="v2"?"many retries; rough":""]),{what:"MMLU validation",L:80,ref:0.896,refLabel:"base 0.896"});
+  const rw=RUNS_WIDE.matches?{rowH:24,minW:380}:{};
+  hbar("c-eval",RUNS.map(r=>[r[0],r[1],r[0]==="v5 Charlie"?"c":"m",r[0]==="v1"?"masking bug: no reasoning trained":""]),{what:"Eval-split task score",L:80,...rw});
+  hbar("c-mmlu",RUNS.filter(r=>r[2]!=null).map(r=>[r[0],r[2],r[0]==="v5 Charlie"?"c":"m",r[0]==="v2"?"many retries; rough":""]),{what:"MMLU validation",L:80,ref:0.896,refLabel:"base 0.896",...rw});
+  markRuns();
   lora();heat();mix();
   hbar("c-cases",CASES.map(r=>[r[0],r[1]+r[2]+r[3],"c",`train ${r[1]} · eval ${r[2]} · test ${r[3]}`]),{what:"Cases",max:720,fmt:int,ticks:[0,200,400,600],tick:t=>t,L:120});
   hbar("c-mmlut",MMLUT.map(r=>[r[0],r[1],r[2]]),{what:"MMLU test",L:140,ref:0.840,refLabel:"base 0.840"});
@@ -1146,14 +1288,173 @@ tv("c-aireg",["Model","Weighted κ","Note"],AIREG.map(r=>[r[0],f3(r[1]),r[3]]));
 
 draw();
 addEventListener("resize",()=>{clearTimeout(window._r);window._r=setTimeout(draw,120)});
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
+RUNS_WIDE.addEventListener("change",draw);
 
-// reveal + hero count-up
-const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");ro.unobserve(e.target)}}),{threshold:.1});
-document.querySelectorAll(".reveal").forEach(n=>{const p=n.parentElement;if(/tiles|steps|toc|figs|cards/.test(p.className))n.style.transitionDelay=([...p.children].indexOf(n)%3)*90+"ms";ro.observe(n)});
-if(!calm){const c=$("count"),t0=performance.now()+500;
-  (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/1800)),e=1-Math.pow(1-k,3);c.textContent=(0.411+(0.887-0.411)*e).toFixed(3);if(k<1)requestAnimationFrame(step)})(t0);}
+// ---------- theme ----------
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;try{localStorage.setItem("charlie-theme",t)}catch(e){}draw()}
+$("theme").addEventListener("click",ev=>{
+  const next=root.dataset.theme==="dark"?"light":"dark";
+  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!document.startViewTransition||calm){setTheme(next);return}
+  const r=$("theme").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,end=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy));
+  document.startViewTransition(()=>setTheme(next)).ready.then(()=>root.animate(
+    {clipPath:[`circle(0px at ${cx}px ${cy}px)`,`circle(${end}px at ${cx}px ${cy}px)`]},
+    {duration:520,easing:"cubic-bezier(.2,.7,.2,1)",pseudoElement:"::view-transition-new(root)"}));
+});
+
+// ---------- base / Charlie toggle on the before-and-after chart ----------
+const seg=document.querySelector(".seg"),thumb=seg.querySelector(".thumb");
+function placeThumb(btn,animate){const to={x:btn.offsetLeft-4,width:btn.offsetWidth};
+  if(animate&&window.gsap)gsap.to(thumb,{...to,duration:.35,ease:"power3.out"});else{thumb.style.transform=`translateX(${to.x}px)`;thumb.style.width=to.width+"px"}}
+seg.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{
+  if(SHOW===btn.dataset.show)return;
+  SHOW=btn.dataset.show;
+  seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===btn));
+  placeThumb(btn,true);
+  const svg=$("c-dumb");CUR=svg;const stroke=css(SHOW==="c"?"--charlie":"--base");
+  svg.querySelectorAll("circle.ring").forEach(ring=>{const cx=ring.dataset["x"+SHOW];
+    ring.setAttribute("stroke",stroke);
+    if(window.gsap&&!matchMedia("(prefers-reduced-motion: reduce)").matches)gsap.to(ring,{attr:{cx},duration:.45,ease:"back.out(1.2)"});else ring.setAttribute("cx",cx)});
+  styleSides(svg);
+}));
+addEventListener("resize",()=>placeThumb(seg.querySelector('[aria-pressed="true"]'),false));
+document.fonts&&document.fonts.ready.then(()=>placeThumb(seg.querySelector('[aria-pressed="true"]'),false));
+placeThumb(seg.querySelector('[aria-pressed="true"]'),false);
+
+// ---------- trap explorer: every number comes from KIND and CASES ----------
+const KIND_TEXT={
+  "normal":"An ordinary high-risk system with a mix of met duties and gaps.",
+  "clean":"Everything is met. A model that always finds a problem fails here.",
+  "biometric trap":"Biometric wording that looks high-risk but, read carefully, isn't in scope, or the reverse.",
+  "planned trap":"Duties described in the future tense (\"we will log\"). Planned isn't done.",
+  "subtle trap":"The gap hides in a qualifier, a scope limit or a missing detail."};
+const tabs=document.querySelector(".tabs"),tabInk=tabs.querySelector(".ink"),panel=$("trap-panel");
+KIND.forEach(([name],i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.id="tab-"+i;b.textContent=name;
+  b.setAttribute("aria-selected",i===0);b.setAttribute("aria-controls","trap-panel");b.tabIndex=i===0?0:-1;tabs.appendChild(b)});
+panel.setAttribute("aria-labelledby","tab-0");
+function fillPanel(i){
+  const [name,bs,bv,cs,cv]=KIND[i],cnt=CASES.find(r=>r[0]===name);
+  panel.innerHTML=`<div><p>${KIND_TEXT[name]}</p><p class="counts">train ${cnt[1]} · eval ${cnt[2]} · test ${cnt[3]} cases</p></div>
+  <div class="duel"><div class="b"><div class="who">gpt-oss-20b (base)</div><div class="sc">${f3(bs)}</div><div class="vr">${pct(bv)} valid reports</div></div>
+  <div class="c"><div class="who">v5 Charlie</div><div class="sc">${f3(cs)}</div><div class="vr">${pct(cv)} valid reports</div></div></div>`;
+}
+function placeInk(btn,animate){const to={x:btn.offsetLeft,width:btn.offsetWidth};
+  if(animate&&window.gsap)gsap.to(tabInk,{...to,duration:.35,ease:"power3.out"});else{tabInk.style.transform=`translateX(${to.x}px)`;tabInk.style.width=to.width+"px"}}
+function pickTab(i,focus){
+  const btns=[...tabs.querySelectorAll("button")];
+  btns.forEach((b,j)=>{b.setAttribute("aria-selected",j===i);b.tabIndex=j===i?0:-1});
+  panel.setAttribute("aria-labelledby","tab-"+i);
+  if(focus)btns[i].focus();
+  placeInk(btns[i],true);
+  if(window.gsap&&!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    gsap.timeline().to(panel,{autoAlpha:0,y:6,duration:.12,ease:"power2.in",onComplete:()=>fillPanel(i)}).to(panel,{autoAlpha:1,y:0,duration:.25,ease:"power3.out"});
+  else fillPanel(i);
+}
+tabs.addEventListener("click",ev=>{const b=ev.target.closest("button");if(b&&b.getAttribute("aria-selected")!=="true")pickTab([...tabs.querySelectorAll("button")].indexOf(b))});
+tabs.addEventListener("keydown",ev=>{const btns=[...tabs.querySelectorAll("button")],i=btns.indexOf(document.activeElement);if(i<0)return;
+  const n={ArrowRight:(i+1)%btns.length,ArrowLeft:(i-1+btns.length)%btns.length,Home:0,End:btns.length-1}[ev.key];
+  if(n!=null){ev.preventDefault();pickTab(n,true)}});
+fillPanel(0);
+const firstTab=()=>placeInk(tabs.querySelector('[aria-selected="true"]'),false);
+addEventListener("resize",firstTab);document.fonts&&document.fonts.ready.then(firstTab);firstTab();
+
+// ---------- run story: the step in the middle of the screen lights its rows in the charts ----------
+const steps=[...document.querySelectorAll(".tl>div[data-runs]")];
+const stepIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
+  steps.forEach(s=>s.classList.toggle("on",s===e.target));
+  ACTIVE_RUNS=e.target.dataset.runs.split(",");markRuns();
+}),{rootMargin:"-45% 0px -50% 0px"});
+steps.forEach(s=>stepIO.observe(s));
+new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting&&e.boundingClientRect.top>0){ACTIVE_RUNS=null;steps.forEach(s=>s.classList.remove("on"));markRuns()}}),{threshold:0}).observe(document.querySelector(".tl"));
+
+// ---------- nav: current chapter and scroll progress ----------
+const navLinks=[...document.querySelectorAll(".nav .links a")];
+const byId=Object.fromEntries(navLinks.map(a=>[a.getAttribute("href").slice(1),a]));
+byId.variants=byId.training;byId.rivals=byId.results; // chapters without their own link light their parent
+const navIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){navLinks.forEach(a=>a.classList.remove("on"));byId[e.target.id].classList.add("on")}}),{rootMargin:"-40% 0px -55% 0px"});
+Object.keys(byId).forEach(id=>navIO.observe($(id)));
+const bar_=document.querySelector(".nav .progress");let ticking=false;
+addEventListener("scroll",()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const h=document.documentElement.scrollHeight-innerHeight;bar_.style.transform=`scaleX(${h>0?scrollY/h:0})`;ticking=false})},{passive:true});
+
+// ---------- motion (GSAP); without it, or with reduced motion, everything shows in its final state ----------
+addEventListener("DOMContentLoaded",()=>{
+  const reveals=document.querySelectorAll(".reveal");
+  const plain=()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.1});reveals.forEach(n=>io.observe(n))};
+  if(!window.gsap||!window.ScrollTrigger){plain();return}
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.defaults({duration:.6,ease:"power3.out"});
+  tipMove=(()=>{const qx=gsap.quickTo(tip,"x",{duration:.25,ease:"power3"}),qy=gsap.quickTo(tip,"y",{duration:.25,ease:"power3"});return(x,y)=>{qx(x);qy(y)}})();
+  const mm=gsap.matchMedia();
+  mm.add({calm:"(prefers-reduced-motion: reduce)",full:"(prefers-reduced-motion: no-preference)"},ctx=>{
+    if(ctx.conditions.calm){reveals.forEach(n=>n.classList.add("in"));return}
+    // chapter headings: words light up as they scroll in
+    document.querySelectorAll("h2.huge").forEach(h=>{
+      if(!h.dataset.split){h.innerHTML=h.textContent.split(" ").map(w=>`<span class="word">${w}</span>`).join(" ");h.dataset.split=1}
+      gsap.set(h,{opacity:1,y:0});
+      gsap.fromTo(h.querySelectorAll(".word"),{opacity:.15},{opacity:1,stagger:.08,ease:"none",scrollTrigger:{trigger:h,start:"top 88%",end:"top 50%",scrub:.4}});
+    });
+    ScrollTrigger.batch(".reveal:not(h2.huge)",{start:"top 90%",once:true,onEnter:els=>gsap.to(els,{opacity:1,y:0,stagger:.07,duration:.8,overwrite:true})});
+    // hero: count up, bars grow; the final text is the measured value as written
+    const c=$("count"),o={v:0.411};
+    gsap.to(o,{v:0.887,duration:1.8,delay:.6,ease:"power3.out",onUpdate:()=>c.textContent=o.v.toFixed(3),onComplete:()=>c.textContent="0.887"});
+    gsap.from(".race .fill",{scaleX:0,duration:1.6,delay:.5,stagger:.15,ease:"power3.out"});
+    // charts grow from their axis when they come into view; value labels only fade, never count
+    document.querySelectorAll(".fig svg[id]").forEach(svg=>ScrollTrigger.create({trigger:svg,start:"top 92%",once:true,onEnter:()=>{
+      const tl=gsap.timeline(),add=(sel,vars,at)=>{const n=svg.querySelectorAll(sel);if(n.length)tl.from(n,vars,at)};
+      add("path, line.link",{scaleX:0,transformOrigin:"0% 50%",duration:.9,stagger:.035},0);
+      add("circle:not(.hit)",{scale:0,transformOrigin:"50% 50%",duration:.5,stagger:.025,ease:"back.out(1.7)"},.1);
+      add("rect:not(.hit), polyline",{opacity:0,duration:.6,stagger:.02},0);
+      add("text.val, text[data-side]",{opacity:0,duration:.35,stagger:.02},.45);
+    }}));
+    return()=>{c.textContent="0.887"};
+  });
+  heroField();
+});
+
+// ---------- hero shader field (Three.js); the CSS gradient stays if WebGL or motion is off ----------
+function heroField(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const hero=document.querySelector(".hero");
+  import("https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.min.js").then(THREE=>{
+    const canvas=document.createElement("canvas");canvas.className="field";canvas.setAttribute("aria-hidden","true");
+    let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:"low-power"})}catch(e){return}
+    hero.querySelector(".field").after(canvas);
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+    const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+    const uniforms={uTime:{value:0},uRes:{value:new THREE.Vector2(1,1)},uMouse:{value:new THREE.Vector2(0,0)},
+      uBg:{value:new THREE.Color(0x030406)},uA:{value:new THREE.Color(0x4766e6)},uB:{value:new THREE.Color(0xe08a3c)}};
+    const mat=new THREE.ShaderMaterial({uniforms,
+      vertexShader:/* glsl */`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+      fragmentShader:/* glsl */`
+        uniform float uTime;uniform vec2 uRes;uniform vec2 uMouse;uniform vec3 uBg;uniform vec3 uA;uniform vec3 uB;varying vec2 vUv;
+        float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+        float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
+          return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y);}
+        float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+        void main(){
+          vec2 p=(vUv-.5)*vec2(uRes.x/uRes.y,1.)*1.7+uMouse*.06;
+          float t=uTime*.035;
+          vec2 q=vec2(fbm(p+t),fbm(p+vec2(5.2,1.3)-t));
+          vec2 r=vec2(fbm(p+3.*q+vec2(1.7,9.2)+t*1.3),fbm(p+3.*q+vec2(8.3,2.8)-t));
+          float f=fbm(p+2.4*r);
+          vec3 col=mix(uBg,uA,smoothstep(.25,.95,f)*.5);
+          col=mix(col,uB,smoothstep(.6,1.,r.x)*.18);
+          col*=1.-.6*length(vUv-vec2(.5,.45));
+          gl_FragColor=vec4(col,1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`});
+    scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat));
+    const fit=()=>{const w=hero.clientWidth,h=hero.clientHeight;renderer.setSize(w,h,false);uniforms.uRes.value.set(w,h)};fit();addEventListener("resize",fit);
+    const target=new THREE.Vector2();hero.addEventListener("pointermove",e=>{const r=hero.getBoundingClientRect();target.set((e.clientX-r.left)/r.width-.5,.5-(e.clientY-r.top)/r.height)});
+    const timer=new THREE.Timer();timer.connect(document);
+    let visible=true;new IntersectionObserver(([e])=>{visible=e.isIntersecting;renderer.setAnimationLoop(visible?loop:null)}).observe(hero);
+    function loop(){timer.update();uniforms.uTime.value=timer.getElapsed();uniforms.uMouse.value.lerp(target,.04);renderer.render(scene,camera)}
+    renderer.setAnimationLoop(loop);
+    requestAnimationFrame(()=>{canvas.classList.add("ready");hero.classList.add("gl")});
+  }).catch(()=>{});
+}
 </script>
 </body>
 </html>
