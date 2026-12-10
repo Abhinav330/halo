@@ -54,7 +54,7 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True torchrun --nproc_per_node 2 competition/Train/SFT/train_sft.py competition/Train/SFT/gptoss-20b-lora-h200-v5c.yaml --push_to_hub=false --report_to=none"       # ONE command that reproduces your result: the v5c fine-tuning run (support, 9 Dec: "run command is finetuning cmd"), as run_sft.sh launches it in the Halo image, with Hub pushes and logging off. checkpoint-300 lands in outputs/gpt-oss-20b-lora/
+  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True torchrun --nproc_per_node 2 competition/Train/SFT/train_sft.py competition/Train/SFT/gptoss-20b-lora-h200-v5c.yaml --push_to_hub=false --report_to=none --output_dir=/tmp/charlie-sft"       # ONE command that reproduces your result: the v5c fine-tuning run (support, 9 Dec: "run command is finetuning cmd"), as run_sft.sh launches it in the Halo image, with Hub pushes and logging off. checkpoint-300 lands in /tmp/charlie-sft/, outside the repo
   config: "competition/Train/SFT/gptoss-20b-lora-h200-v5c.yaml"        # path of the configuration it uses, if any
   gpus: 2           # GPUs it needs, 1 to 8, on one node
   hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.

@@ -2565,3 +2565,40 @@ User asked for a check of every competition rule and eligibility item, then "fix
   - `recount_check.py` runs on the branch as it is.
   - `competition/` is 338 files, 63.8 MB, with no file over 10 MB. gitleaks is clean and `submission.yaml` parses.
   - The public fork is not pushed yet.
+- **Org card (user: "make this space for the org: https://huggingface.co/spaces/charlie-halo/README"):** HF had auto-created the Space with its placeholder text. I replaced its README.md with the org card (commit e12b9344), which now shows on huggingface.co/charlie-halo. It has:
+  - what Charlie does and a link to the writeup;
+  - the results table: task score with the recount 0.411 → 0.887, status accuracy on raw replies 0.622 → 0.914, and MMLU 0.840 → 0.794 shown as the cost;
+  - one line on the recount, then the repos and their roles, with v5c checkpoint-300 marked as the one submitted;
+  - the team: roger33303 as team lead and krishnam-raja;
+  - the 10 Dec move note.
+  - Every number was copied from SUBMISSION.md. The card isn't kept in git; the Space is its only copy.
+
+### 2026-12-10: Full audit before the fork push (user: "DO a full audit and tell me what is left, what can make my submission invalid and how can we fix that")
+
+- **Rules:** read from Halo's latest `competition` tip (f46dfdbb). The cutoff is Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC); our base_commit copy still says Dec 10. The template's keys are unchanged; only its comments changed.
+- **Passes:**
+  - Manifest keys and types match the tip template.
+  - All 24 HF repos are public, ungated, licensed, and name the White Circle Halo Competition.
+  - The writeup returns 200 and has "Team lead: @Abhinav330", "Platforms used" and model revisions.
+  - SUBMISSION.md names branch `submission` and has both acknowledgments.
+  - The fork is public and a direct fork of whitecircle/halo. The App is on both repos (9 Dec). Collaborators are exactly Abhinav330 and KrishnamRaja-Hub.
+  - No symlinks or submodules. `competition/` is 63.8 MB, nothing over 10 MB.
+  - gitleaks over db5cca3f..submission found 1 false positive (a model name after "per token").
+  - The trajectories trufflehog scan found 0.
+  - Every file the commands and `artifacts` use exists. The eval command reproduced from a clean clone on 9 Dec.
+  - No text addresses judges.
+- **Found:**
+  - (1) `run.command` writes into the repo tree (relative `output_dir`).
+  - (2) `run.command` has never run from a clean clone.
+  - (3) Test-split exposure is disclosed but real; a fresh-items run (Fix C) was never done.
+  - (4) SUBMISSION.md is 180 lines, where the rule says one page at most.
+  - (5) Trajectories stop before today.
+  - (6) `work` and `submission` differ by log lines.
+  - (7) The X post links the old Space address (307 redirect).
+- **Audit fixes (user: "count 7 as done. and implement 1,4 and 6"):**
+  - (7) The X post was counted as done by the user: its link redirects, and it isn't changed.
+  - (1) Added `--output_dir=/tmp/charlie-sft` to `run.command` and to SUBMISSION.md, and changed the run.command comment to say where checkpoint-300 lands. Halo takes config keys as `--key=value` overrides, as `--max_steps=5` already does. Not yet run from a clean clone: that is the paid test, still pending.
+  - (4) SUBMISSION.md was cut from 180 to 91 lines (804 words). It keeps track, branch, team, what changed, the headline with conditions, the table, both commands, what it builds on, limits and acknowledgments.
+    - Moved out: the per-seed scores, the long recount rationale (it stays in `submission.yaml` notes, and SUBMISSION.md points there), the retrain details and the full `builds_on` list (it points to the manifest).
+    - Every decimal in it is in the manifest, and the writeup number check passes.
+  - (6) `work` committed and `submission` re-synced (next entry's commit).
