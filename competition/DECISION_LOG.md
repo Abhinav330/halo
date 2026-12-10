@@ -2683,3 +2683,13 @@ User asked for a check of every competition rule and eligibility item, then "fix
 - **Fix 3, writeup:** the limits paragraph now gives the fresh result (base 0.449 vs Charlie 0.863; raw status accuracy 0.630 vs 0.902) with a link to the split. It is uploaded to the Space (b3ca1977) and live.
   - Slip: the first number check FAILed ("numbers the baseline lacks"), and the chained upload still ran. The numbers were right; the check had no source for them.
   - Fixed: `check_numbers.py` now recomputes the fresh numbers from `Benchmarking/*-fresh-*` (as `fresh_report.py` does) and allows only those. All checks pass on the live page's file.
+
+### 2026-12-11: Two charts in "The short version" (user: "we need to add 2 charts … our model performance and all the other model performance … a 4quadrant graph so we can clearly show we chose v5 charlie")
+
+- **Chart 1, "Charlie against every model we ran":** the existing `BOARD` data (test-split task score, all with `--recount_summary`) drawn as a bar chart at the top of the page. Charlie and the base are 3-seed means; the others are single runs. The caption says so.
+- **Chart 2, "Why v5 Charlie: the only run in the top-right corner":** across is the eval-split task score, up is MMLU validation. These are the selection splits only, so no test score was used to choose.
+  - The lines are at task score 0.87 and MMLU 0.84, with the base model's MMLU (0.896) shown as a dashed line. Data comes from the existing `RUNS` rows; no number was added by hand.
+  - v5 Charlie is the only run in the top-right. v7 Alpha and v6 Bravo sit just below the line; v4 and v6 Alpha are higher on the task but forget more. v2's MMLU is below the floor and drawn as an arrow. v1 and v3 have no MMLU run, which the note says.
+  - **Caveat, said here openly:** the lines are our stated bar ("near the best task score, most of the base's knowledge kept"), drawn where it separates the runs. The chart shows the trade-off; the lines don't prove it. The table view gives the raw numbers.
+- **Checked:** rendered in a local preview at desktop, at 375 px (compact labels; the 3 clustered points keep hover tooltips) and in dark mode, with no console errors. `check_numbers.py` passes. The data block is unchanged.
+- **Upload:** Space charlie-halo/charlie-eu-ai-act-gap-auditor commit 9161eb8c. The live file is byte-identical to the local one.
