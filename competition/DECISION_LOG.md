@@ -2669,3 +2669,17 @@ User asked for a check of every competition rule and eligibility item, then "fix
   - The only matches left are in 19ba3bee after the upload: this fix's own test strings, deliberately glued to other letters.
   - If 19ba3bee is re-exported before the cutoff, run the earlier case-insensitive substring pass for `abhinav33303` as well.
   - The published archive (87269880) was checked clean before this.
+
+### 2026-12-11: Final-checklist fixes (user: "check and tell me what else is left for perfect 100% legit submission", then "Yes, do all three")
+
+- **Check:** the 9-point "Before the final submission" list in AGENTS.md at the competition tip f46dfdbb (unchanged).
+  - All pass, except that SUBMISSION.md was over one page and the fresh cases were not on HF.
+  - Sizes: largest file 9.2 MB, 73.4 MB changed vs base_commit. Every artifact path exists, and both acknowledgments are filled.
+- **Fix 1, SUBMISSION.md one page:** rewritten from 912 to 604 words. It keeps every required section (track, change and why, headline result with conditions, reproduce commands, branch, reuse, limits, acknowledgment).
+  - Dropped: the org-move detail, the duplicate valid-rate raw row, and the long recount and checkpoint prose. They stay in manifest `notes`.
+  - Every decimal is in the manifest.
+- **Fix 2, fresh cases on HF:** `data/fresh.jsonl` (100 cases, sha256 ef552a56…) and a `fresh` split were added to charlie-halo/halo-eu-ai-act-gap-cases, commit 6dd7d887. It is public (200).
+  - The card says when and how the split was made, and that the `v1.0.0` tag still holds only the frozen three splits.
+- **Fix 3, writeup:** the limits paragraph now gives the fresh result (base 0.449 vs Charlie 0.863; raw status accuracy 0.630 vs 0.902) with a link to the split. It is uploaded to the Space (b3ca1977) and live.
+  - Slip: the first number check FAILed ("numbers the baseline lacks"), and the chained upload still ran. The numbers were right; the check had no source for them.
+  - Fixed: `check_numbers.py` now recomputes the fresh numbers from `Benchmarking/*-fresh-*` (as `fresh_report.py` does) and allows only those. All checks pass on the live page's file.
