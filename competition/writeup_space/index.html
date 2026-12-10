@@ -338,8 +338,8 @@ pre{font:400 12.5px/1.6 var(--mono);background:var(--bg-alt);border:1px solid va
       </div>
       <div class="fig wide reveal">
         <h3>Why v5 Charlie: the only run in the top-right corner</h3>
-        <p class="sub">Every fine-tuned run that has both numbers. Across: task score on the eval split. Up: MMLU validation, how much general knowledge it kept. Both are selection splits; no test score was used to choose. The solid lines mark our bar: near the best task score, and most of the base model's knowledge kept. The dashed lines are the base model itself: 0.423 on the eval split, 0.896 on MMLU validation.</p>
-        <div class="legend"><span><i style="background:var(--charlie)"></i>v5 Charlie</span><span><i style="background:var(--muted)"></i>other runs</span><span><i style="background:var(--base)"></i>base model (dashed lines)</span></div>
+        <p class="sub">Every fine-tuned run that has both numbers. Across: task score on the eval split. Up: MMLU validation, how much general knowledge it kept. Both are selection splits; no test score was used to choose. The solid lines mark our bar: near the best task score, and most of the base model's knowledge kept. The orange dot is the base model itself: 0.423 on the eval split, 0.896 on MMLU validation.</p>
+        <div class="legend"><span><i style="background:var(--charlie)"></i>v5 Charlie</span><span><i style="background:var(--muted)"></i>other runs</span><span><i style="background:var(--base)"></i>base model</span></div>
         <svg id="c-quad" role="img" aria-label="Fine-tuned runs by eval-split task score and MMLU validation; v5 Charlie is the only run in the top-right quadrant"></svg>
         <p class="note">v1 and v3 have no MMLU validation run, so they aren't plotted. v2 kept far less knowledge than the rest and sits below the chart's floor, marked by an arrow. v7 Alpha and v6 Bravo come close (just below the line, beside Charlie; unlabelled on small screens); v6 Alpha and v4 score higher on the task but forget much more.</p>
       </div>
@@ -1231,20 +1231,20 @@ function quad(){
   (N?[0.4,0.6,0.8,1.0]:[0.4,0.5,0.6,0.7,0.8,0.9,1.0]).forEach(t=>txt(svg,{x:x(t),y:H-B+18,"text-anchor":"middle",class:"lbl"},t.toFixed(1)));
   txt(svg,{x:(L+W-R)/2,y:H-6,"text-anchor":"middle",class:"lbl",style:"fill:var(--ink-3)"},"eval-split task score →");
   txt(svg,{x:12,y:(T+H-B)/2,"text-anchor":"middle",class:"lbl",style:"fill:var(--ink-3)",transform:`rotate(-90 12 ${(T+H-B)/2})`},"MMLU validation →");
-  // the base model: its MMLU validation (across) and its eval-split task score (up and down)
-  el("line",{x1:L,x2:W-R,y1:y(QBASE),y2:y(QBASE),stroke:css("--base"),"stroke-dasharray":"4 3","stroke-width":1.5},svg);
-  txt(svg,{x:x(QBASEX)+8,y:y(QBASE)+15,class:"lbl",style:"fill:var(--base)"},"base MMLU "+QBASE.toFixed(3));
-  el("line",{x1:x(QBASEX),x2:x(QBASEX),y1:T,y2:H-B,stroke:css("--base"),"stroke-dasharray":"4 3","stroke-width":1.5},svg);
-  const by=y(0.77);txt(svg,{x:x(QBASEX)+14,y:by,"text-anchor":"middle",class:"lbl",style:"fill:var(--base)",transform:`rotate(-90 ${x(QBASEX)+14} ${by})`},"base task score "+QBASEX.toFixed(3));
+  // the base model as one more point: eval-split task score across, MMLU validation up (drawn after the dividers, below)
+  const bx=x(QBASEX),bY=y(QBASE);
   // quadrant dividers
   el("line",{x1:x(QX),x2:x(QX),y1:T,y2:H-B,stroke:css("--ink-2"),"stroke-width":1.5},svg);
   el("line",{x1:L,x2:W-R,y1:y(QY),y2:y(QY),stroke:css("--ink-2"),"stroke-width":1.5},svg);
   const q=(tx,ty,anchor,s)=>txt(svg,{x:tx,y:ty,"text-anchor":anchor,class:"lbl",style:"font-size:11.5px;fill:var(--ink-3);font-weight:600;letter-spacing:.04em"},s);
   if(N){q(W-R-6,T+16,"end","BOTH")}
   else{q(W-R-8,T+16,"end","TASK +");q(W-R-8,T+31,"end","KNOWLEDGE");
-    q(x(QBASEX)+8,T+16,"start","KEPT KNOWLEDGE, WEAKER AT THE TASK");
+    q(L+8,T+16,"start","KEPT KNOWLEDGE, WEAKER AT THE TASK");
     q(W-R-8,y(0.75),"end","TASK, BUT");q(W-R-8,y(0.75)+15,"end","FORGOT MORE")}
-  q(x(QBASEX)+(N?22:28),N?y(0.74):H-B-10,"start","NEITHER");
+  q(L+8,H-B-10,"start","NEITHER");
+  el("circle",{cx:bx,cy:bY,r:7,fill:css("--base"),stroke:css("--card"),"stroke-width":2},svg);
+  txt(svg,{x:bx+12,y:bY+4,class:"lbl",style:"font-weight:600"},"base model");
+  hover(el("circle",{cx:bx,cy:bY,r:16,class:"hit"},svg),`<b>gpt-oss-20b (base)</b><br>Eval-split task score ${f3(QBASEX)}<br>MMLU validation ${f3(QBASE)}`);
   // label offsets per run, to keep close points readable: [dx, dy, anchor]
   const OFF={"v5 Charlie":[0,-16,"middle"],"v7 Alpha":[4,22,"start"],"v6 Bravo":[-4,22,"end"],"v5 Bravo":[-12,4,"end"],"v5 Alpha":[-12,4,"end"],"v4":[12,4,"start"],"v6 Alpha":[12,4,"start"],"v2":[-10,14,"end"]};
   RUNS.filter(r=>r[2]!=null).forEach(([name,ev,mm])=>{

@@ -2725,3 +2725,12 @@ User asked for a check of every competition rule and eligibility item, then "fix
   - **Docs:** manifest `partner.used` and `artifacts`, SUBMISSION.md (the closest rival is now Qwen4-Max, 0.839), HANDOFF.md, and EXPERIMENTS.md (regenerated; its cost column uses list prices, so Qwen4-Max shows $3.475 against $3.419 billed).
   - OpenRouter spend on 11 Dec: $0.37 + $3.42 + $3.50 = $7.29, from the $15 Halo credit.
   - **Upload:** Space commit 96eaee49; the live index.html is byte-identical to the local file.
+- **Base model as a dot (user: "instead of vertical and horizontal lines for the base model make an orange dot like other models in the graph"):** the two dashed base lines are gone. The base is now an orange point at (0.423, 0.896), labelled "base model", with a hover tooltip; the legend and caption say "orange dot".
+  - The quadrant labels went back to the left edge. Checked at desktop, 375 px and dark mode. `check_numbers.py` passes.
+  - **Upload:** Space commit 85be1dec, byte-identical.
+- **Trajectories refreshed again** (the original request: "update … trajectories, etc everything and publish it"): the same 8 sessions, re-exported after the last chart change.
+  - Scrub: `scrub_trajectories.py --env .env --mask somaiya --mask abhinav33303 --mask krishnamnraja`, then the case-insensitive substring pass for `abhinav33303` as planned. It replaced 45 glued occurrences (the scrubber's own test strings and `\n`-escaped text), and 0 remain.
+  - Checks: 0 home paths, tenant IDs, HF or OpenRouter tokens, `somaiya` or `krishnamnraja`. Every `.jsonl` line parses.
+  - gitleaks: 4,774 hits. 4,770 are beta-flag names, one is a cut-off beta flag, and three are an env-var name after `VLLM_API_KEY=`, not a value. trufflehog isn't installed on this machine, so that scan was not rerun this time.
+  - Upload: charlie-halo/halo-charlie-trajectories commit 1bb0b855. `trajectories.tar.gz` is 55.8 MB, sha256 c546d8b0…, and the LFS sha matches. It is public (200). The README adds the last baselines and the base point.
+  - **Not covered:** the last minutes of session 19ba3bee (this commit and push).
