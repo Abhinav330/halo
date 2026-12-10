@@ -2663,3 +2663,9 @@ User asked for a check of every competition rule and eligibility item, then "fix
   - README: "8 of the Claude Code sessions … from 2 Dec to 11 Dec 2026", plus the final checks.
   - `krishnam-trajectories.tar.gz` is untouched.
 - **Not covered:** the rest of session 19ba3bee after this upload. Re-export before the cutoff if more work happens.
+- **Scrubber fixed (user: "Yes, fix it"):** `scrub_trajectories.py` has a new left boundary `L`, which also matches right after a literal `\n`, `\r` or `\t` escape. Tenant IDs, `aitenant-` IDs, the machine name and every `--mask` word use it.
+  - A 9-case test passes: the escaped forms are masked, and glued words (`xabhinav33303`) and look-alikes stay as they are.
+  - Rerunning on the 8 sessions masked 41,001 items, 150 more than before. The escaped username and tenant IDs no longer need a second pass.
+  - The only matches left are in 19ba3bee after the upload: this fix's own test strings, deliberately glued to other letters.
+  - If 19ba3bee is re-exported before the cutoff, run the earlier case-insensitive substring pass for `abhinav33303` as well.
+  - The published archive (87269880) was checked clean before this.

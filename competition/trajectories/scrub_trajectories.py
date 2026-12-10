@@ -29,7 +29,10 @@ PATS = [r"hf_[A-Za-z0-9]{20,}", r"sk-or-v1-[0-9a-fA-F]{16,}", r"sk-ant-[A-Za-z0-
         r"eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{8,}", r"AKIA[0-9A-Z]{16}"]
 ASSIGN = r"(?i)(api[_-]?key|token|secret|password)([\"']?\s*[:=]\s*[\"']?)([A-Za-z0-9_\-\.]{24,})"
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-ACCOUNT = [(r"\bTenant [A-Z0-9]{8,}\b", "Tenant [account id]"), (r"\baitenant-[a-z0-9]{8,}\b", "[account id]"),
+# Left word boundary that also holds right after a literal \n, \r or \t escape (JSON quoted inside a string, as in tool
+# output that prints JSON): there the word follows the letter n, r or t, so \b and (?<![A-Za-z0-9]) miss it.
+L = r"(?:(?<![A-Za-z0-9])|(?<=\\[nrt]))"
+ACCOUNT = [(L + r"Tenant [A-Z0-9]{8,}\b", "Tenant [account id]"), (L + r"aitenant-[a-z0-9]{8,}\b", "[account id]"),
            (r"https?://claude\.ai/(?:artifact|chat|share|public/artifacts)/[^\s\"'\)\]>]+", "[private link]")]
 counts = {"secret": 0, "pattern": 0, "email": 0, "image": 0, "masked": 0}
 secrets: set[str] = set()
@@ -43,9 +46,9 @@ def build_masks(user: str, extra: list[str]) -> None:
         masks.append((r"(?i)((?:[A-Za-z]:|/[a-z])?[\\/]+(?:Users|home)[\\/]+)" + u + r"(?![A-Za-z0-9])", r"\1<user>"))
         masks.append((r"(?i)(Users-)" + u + r"(?![A-Za-z0-9])", r"\1user"))  # Claude's project-folder names
         masks.append((r"(?<=\s)" + u + r"(?= +\d+ +\d)", "<user>"))  # owner column of `ls -l`
-        masks.append((r"(?i)\b" + u + r"-?PC\b", "<host>"))  # machine name
+        masks.append((r"(?i)" + L + u + r"-?PC\b", "<host>"))  # machine name
     masks.extend(ACCOUNT)
-    masks.extend((r"(?i)(?<![A-Za-z0-9])" + re.escape(w) + r"(?![A-Za-z0-9])", "[name]") for w in extra)
+    masks.extend((r"(?i)" + L + re.escape(w) + r"(?![A-Za-z0-9])", "[name]") for w in extra)
 
 
 def red(s: str) -> str:
