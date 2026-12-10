@@ -2644,3 +2644,22 @@ User asked for a check of every competition rule and eligibility item, then "fix
   - Eval loss is next-token loss on mixed rows, not the task metric. Selection used the eval-split task score (0.875) and MMLU validation (0.847), never test scores.
   - The clean-clone rerun reproduces it.
   - SUBMISSION.md got a short version with no new numbers. The YAML, template and number checks pass.
+
+### 2026-12-11: Trajectories refreshed (user: "ok add the trajectories"; audit item 5, step 5 of the order)
+
+- **Sessions:** the 7 published sessions plus 19ba3bee, 8 in all, covering 2–11 Dec.
+  - 19ba3bee is the session that did the audit, the recount rationale, the fresh-case eval and the clean-clone run. It was left out on 9 Dec while it was still running.
+  - c59800cc has grown since 9 Dec, so it was re-exported.
+  - b2cef7e9 stays out, as before.
+- **Scrub:** `scrub_trajectories.py --env .env --mask somaiya --mask abhinav33303 --mask krishnamnraja` found 596 env values, 23 token patterns, 952 emails, 481 images and 40,851 masked items.
+- **Scrubber gap:** whole-word masks miss a word that directly follows a JSON `\n` escape (`\nTenant ...`, `\nabhinav33303@`). The scrubber left 3 email usernames and 2 Nebius tenant IDs (6 mentions). A second pass replaced 23 occurrences, and 0 remain.
+  - Not yet fixed in `scrub_trajectories.py`.
+- **Scans:**
+  - `trufflehog filesystem`: 0.
+  - `gitleaks dir`: 4,483 hits, all Claude API beta-flag strings or already `REDACTED`.
+  - 0 `C:\Users\<name>` paths. Every `.jsonl` line parses.
+  - The remaining `[name]@gmail.com` strings are already masked. The claude.ai matches are `claude.ai/artifact/{id}` placeholders from tool docs.
+- **Upload:** charlie-halo/halo-charlie-trajectories commit 87269880. `trajectories.tar.gz` is 54.4 MB, sha256 4b0ff561…, and the LFS sha matches. It is public (200 signed out).
+  - README: "8 of the Claude Code sessions … from 2 Dec to 11 Dec 2026", plus the final checks.
+  - `krishnam-trajectories.tar.gz` is untouched.
+- **Not covered:** the rest of session 19ba3bee after this upload. Re-export before the cutoff if more work happens.
