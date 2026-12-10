@@ -24,7 +24,9 @@ import prompt_test as pt
 
 # $ per million tokens (in, out), Nebius, 3 Dec 2026. Models not listed show no cost.
 PRICE = {"deepseek-ai/DeepSeek-V4.1-Flash-1017": (.30, 1.20), "zai-org/GLM-5.3-Flash": (.15, .50),
-         "thinkingmachines/Inkling-2-Small": (.30, 1.00), "Qwen/Qwen3.8-27B": (.45, 3.00), "openai/gpt-oss-120b": (.15, .60)}
+         "thinkingmachines/Inkling-2-Small": (.30, 1.00), "Qwen/Qwen3.8-27B": (.45, 3.00), "openai/gpt-oss-120b": (.15, .60),
+         "qwen/qwen4-35b-a3b": (.06, .35),   # the rate OpenRouter billed per request (usage.cost_details), 11 Dec 2026
+         "qwen/qwen4-max": (1.425, 4.275), "mistralai/mistral-large-4-0": (.70, 2.10)}   # OpenRouter list prices, 11 Dec 2026; Qwen4-Max was billed $3.419, a little under list (some input cached)
 NEBIUS = "https://api.tokenfactory.nebius.com/v1"
 
 

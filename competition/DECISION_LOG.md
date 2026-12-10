@@ -2694,3 +2694,34 @@ User asked for a check of every competition rule and eligibility item, then "fix
 - **Checked:** rendered in a local preview at desktop, at 375 px (compact labels; the 3 clustered points keep hover tooltips) and in dark mode, with no console errors. `check_numbers.py` passes. The data block is unchanged.
 - **Upload:** Space charlie-halo/charlie-eu-ai-act-gap-auditor commit 9161eb8c. The live file is byte-identical to the local one.
 - **Follow-up (user: "remove the nemotron-3.5 lightning"):** the top chart and its table view now filter out Nemotron-3.5-Lightning, whose score is 0.000 because 101 of 102 reports were cut off. The caption says it is left out and why. The `BOARD` data block and the full chapter-10 table are unchanged. `check_numbers.py` passes. Space commit a092cf20.
+
+### 2026-12-11: One more baseline, Qwen4-35B-A3B, and the base model's line on the quadrant chart (user: "add qwen/qwen4-35b-a3b from openrouter … update the submition.md, trajectories, etc everything and publish it"; then "we also need a dotted y axis line for the base model")
+
+- **Qwen4-35B-A3B run:** `run_eval.py --name qwen4-35b-a3b --base_url https://openrouter.ai/api/v1 --model qwen/qwen4-35b-a3b --temperature 1.0 --reasoning_effort low --max_tokens 16000 --recount_summary`, on the 102-case test split, from the laptop.
+  - **Not an HF job, though the request said one.** It is an API model, so nothing runs on a GPU. Every other API baseline (gpt-oss-20b and the Nebius models) was run the same way, so this keeps the rows comparable. The user was told.
+  - Temperature 1.0 like the other OpenRouter gpt-oss-20b row (the model card's default); one run, no seeds.
+  - **Result:** task score 0.742 (CI 0.684 to 0.796), valid 0.882, false assurance 0.156, macro-F1 0.806; 7 of 102 cut off at 16k tokens. Raw replies 0.708, raw status accuracy 0.808 (5 summaries recounted). Mean output 9,399 tokens.
+  - **Cost:** $0.366 billed by OpenRouter for 1.41M tokens and 102 requests, paid from the $15 Halo credit.
+  - It is below Charlie's 0.887 and below the teacher, above GLM, gpt-oss-120b and the base.
+- **Where it shows:** the writeup's two leaderboard charts, the token scatter, the recount table, the OpenRouter rows of "Platforms used", EXPERIMENTS.md (regenerated), the manifest (`partner.used`, `artifacts`), SUBMISSION.md (one sentence under Result) and HANDOFF.md.
+  - The writeup's data block stays byte-identical to the baseline. The new row sits in `LATE_BOARD`/`LATE_SCAT`, and `check_numbers.py` recomputes it from `Benchmarking/qwen4-35b-a3b/`.
+  - **Slip, fixed:** `experiments.py` first had a guessed list price (0.024/0.144 $ per M), which gave $0.149. The billed records show $0.06 in and $0.35 out per M. EXPERIMENTS.md now says $0.363 (tokens × rate); the $0.366 on the page is OpenRouter's billed sum.
+- **Base model on the eval split (for the quadrant chart):** paid HF job 6b1b0b2e7e960a4a633459bf, 1× H200, approved by the user ("Yes, run it").
+  - Settings: `eval_job.py generate --checkpoint base --cases eval.jsonl --temperature 0.3 --reasoning_effort low --recount_summary`, vLLM 0.32.0, exactly as the fine-tuned runs on the chart were scored.
+  - **Result:** 0.423 (CI 0.362 to 0.482), valid 0.716, macro-F1 0.559, false assurance 0.263. Kept in `Benchmarking/base-eval/` (replies from the v5c repo's `evaluation/base-eval`, scored again with `--score_only`).
+- **Quadrant chart:** a dashed vertical line at the base's 0.423 joins the dashed MMLU line (0.896). The x-axis now runs from 0.38 to 1.0 so the line fits, chosen by the user ("Widen the axis") over an off-chart marker.
+  - Labels were moved so nothing overlaps at desktop, 375 px and in dark mode. On small screens the "FORGOT MORE" label is dropped because the right-hand quadrant is too narrow.
+  - The caption and table view give both base numbers. `check_numbers.py` checks `QBASEX` against `Benchmarking/base-eval` (score, eval split, t0.3, recount, 102 reports).
+  - Also fixed in passing: the gpt-oss-120b and GLM labels on the token scatter overlapped, so gpt-oss-120b's label now sits on the left.
+- **Two more baselines (user: "in the eval also add this model from open router: qwen/qwen4-max", then "also add mistralai/mistral-large-4-0"):** same command, settings and test split as the Qwen4-35B-A3B row, from the laptop. Prices were checked on OpenRouter's model list before each run.
+  - **Qwen4-Max:** 0.839 (CI 0.797 to 0.878), valid 0.951, false assurance 0.139, macro-F1 0.877; none cut off. Raw replies give the same 0.839 (no summary needed a recount), and raw status accuracy is 0.901. Mean output 6,485 tokens.
+    - Cost: $3.42 billed for 1.12M tokens (list $1.425/M in, $4.275/M out).
+    - This is now the strongest model we didn't train, just above the teacher (0.833), and still below Charlie's 0.887. Single run at temperature 1.0 against Charlie's 3-seed mean at 0.3, so the 0.048 gap is rough (its CI reaches 0.878).
+  - **Mistral-Large-4.0:** 0.401 (CI 0.321 to 0.491), valid 0.480, false assurance 0.197, macro-F1 0.836. 49 of 102 replies hit the 16k-token cap: it reasons at length even at `reasoning_effort low` (mean 14,907 output tokens). Raw status accuracy 0.444.
+    - Cost: $3.50 billed for 1.96M tokens, more than the $1 to 2.50 estimated before the run, because it used almost the whole token budget.
+    - Not rerun with a larger cap: every other model got the same 16k, and a rerun would cost about as much again.
+  - **Page:** both rows sit in `LATE_BOARD`/`LATE_SCAT` and in the recount table, the platform rows and the fair-warning note. `check_numbers.py` recomputes every number from the run folders and passes.
+    - The token scatter's axis grew from 12.5k to 16.5k for Mistral. The middle cluster's labels (teacher, DeepSeek, Qwen3.8, Qwen4, Qwen4-Max) got fixed spots so nothing overlaps. Checked at desktop, at 375 px and in dark mode.
+  - **Docs:** manifest `partner.used` and `artifacts`, SUBMISSION.md (the closest rival is now Qwen4-Max, 0.839), HANDOFF.md, and EXPERIMENTS.md (regenerated; its cost column uses list prices, so Qwen4-Max shows $3.475 against $3.419 billed).
+  - OpenRouter spend on 11 Dec: $0.37 + $3.42 + $3.50 = $7.29, from the $15 Halo credit.
+  - **Upload:** Space commit 96eaee49; the live index.html is byte-identical to the local file.

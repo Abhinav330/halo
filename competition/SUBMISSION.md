@@ -28,7 +28,8 @@ on the 102-case test split of [halo-eu-ai-act-gap-cases](https://huggingface.co/
 (never trained on); vLLM 0.32.0, 1x H200, temperature 0.3, reasoning_effort low, `--recount_summary`. The recount is one
 fixed step for both models: it sets each summary to the counts of the report's own findings and changes nothing else
 (`Benchmarking/recount_check.py`; full rationale in `notes`). Status accuracy on raw replies ignores the summary and
-shows the same gain.
+shows the same gain. No off-the-shelf model we ran on this split beats Charlie; the closest is Qwen4-Max through OpenRouter
+at 0.839 (all rows: `Benchmarking/EXPERIMENTS.md`).
 
 | Point | Base | Charlie |
 |---|---|---|

@@ -127,7 +127,7 @@ for labels).
    - Nemotron is unusable: it writes its thinking into the answer and hits 16k tokens on 101 of 102.
 
 6. **Three more runs on the same 102 test cases** (report only, by the teammate): DeepSeek with the `detailed` teacher prompt 0.768,
-   Inkling-2-Small 0.720, GLM-5.3-Flash 0.453. All rows: `Benchmarking/EXPERIMENTS.md`.
+   Inkling-2-Small 0.720, GLM-5.3-Flash 0.453. On 11 Dec, through OpenRouter: Qwen4-Max 0.839, Qwen4-35B-A3B 0.742, Mistral-Large-4.0 0.401. All rows: `Benchmarking/EXPERIMENTS.md`.
 
 Full tables, failure details and dropped options: DECISION_LOG, the sections dated 3 Dec 2026.
 

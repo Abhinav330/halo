@@ -24,10 +24,12 @@ Written by `Benchmarking/experiments.py` from the saved replies. Do not edit it 
 | sft-v6b-checkpoint-260 | roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v6b/merged/checkpoint-260 | localhost:8000 | normal | low | 0.3 | 16000 | test | 102 | `Benchmarking/sft-v6b-checkpoint-260/` |
 | sft-v2-checkpoint-75-t0.3-low | roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2/merged/checkpoint-75 | localhost:8000 | normal | low | 0.3 | 16000 | test | 102 | `Benchmarking/sft-v2-checkpoint-75-t0.3-low/` |
 | sft-v4-checkpoint-180 | roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v4/merged/checkpoint-180 | localhost:8000 | normal | low | 0.3 | 16000 | test | 102 | `Benchmarking/sft-v4-checkpoint-180/` |
+| qwen4-max | qwen/qwen4-max | openrouter.ai | normal | low | 1.0 | 16000 | test | 102 | `Benchmarking/qwen4-max/` |
 | dsC-c63-test | deepseek-ai/DeepSeek-V4.1-Flash-1017 | Nebius | clear63 `3323aab9539e` | low | 1.0 | 32000 | test | 102 | `Benchmarking/dsC-c63-test/` |
 | deepseek-V41-Flash-1017 | deepseek-ai/DeepSeek-V4.1-Flash-1017 | Nebius | normal | low | 1.0 | 16000 | test | 102 | `Benchmarking/deepseek-V41-Flash-1017/` |
 | kimi-k3.1-pro | moonshotai/Kimi-K3.1-Pro | Nebius | normal | low | 1.0 | 16000 | test | **10 of 102, unfinished** | `Benchmarking/kimi-k3.1-pro/` |
 | deepseek-V41-Flash-1017-detailed | deepseek-ai/DeepSeek-V4.1-Flash-1017 | Nebius | detailed `1c96fb590db5` | low | 1.0 | 16000 | test | 102 | `Benchmarking/deepseek-V41-Flash-1017-detailed/` |
+| qwen4-35b-a3b | qwen/qwen4-35b-a3b | openrouter.ai | normal | low | 1.0 | 16000 | test | 102 | `Benchmarking/qwen4-35b-a3b/` |
 | inkling-2-small | thinkingmachines/Inkling-2-Small | Nebius | normal | low | 1.0 | 16000 | test | 102 | `Benchmarking/inkling-2-small/` |
 | qwen3.8-27b | Qwen/Qwen3.8-27B | Nebius | normal | low | 1.0 | 16000 | test | 102 | `Benchmarking/qwen3.8-27b/` |
 | sft-v2-checkpoint-75-recount | roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2/merged/checkpoint-75 | localhost:8000 | normal | low | 1.0 | 16000 | test | 102 | `Benchmarking/sft-v2-checkpoint-75-recount/` |
@@ -36,6 +38,7 @@ Written by `Benchmarking/experiments.py` from the saved replies. Do not edit it 
 | base-test-t0.3-low-s1 | roger33303/gpt-oss-20b-BF16 | localhost:8000 | normal | low | 0.3 | 16000 | test | 102 | `Benchmarking/base-test-t0.3-low-s1/` |
 | gpt-oss-20b-t0.3-low | openai/gpt-oss-20b | openrouter.ai | normal | low | 0.3 | 16000 | test | 102 | `Benchmarking/gpt-oss-20b-t0.3-low/` |
 | base-test-t0.3-low-s2 | roger33303/gpt-oss-20b-BF16 | localhost:8000 | normal | low | 0.3 | 16000 | test | 102 | `Benchmarking/base-test-t0.3-low-s2/` |
+| mistral-large-4-0 | mistralai/mistral-large-4-0 | openrouter.ai | normal | low | 1.0 | 16000 | test | 102 | `Benchmarking/mistral-large-4-0/` |
 | base-test-t0.3-low-s0 | roger33303/gpt-oss-20b-BF16 | localhost:8000 | normal | low | 0.3 | 16000 | test | 102 | `Benchmarking/base-test-t0.3-low-s0/` |
 | gpt-oss-20b-recount | openai/gpt-oss-20b | openrouter.ai | normal | low | 1.0 | 16000 | test | 102 | `Benchmarking/gpt-oss-20b-recount/` |
 | gpt-oss-120b | openai/gpt-oss-120b | Nebius | normal | low | 1.0 | 16000 | test | 102 | `Benchmarking/gpt-oss-120b/` |
@@ -58,10 +61,12 @@ Written by `Benchmarking/experiments.py` from the saved replies. Do not edit it 
 | sft-v6b-checkpoint-260 | 0.875 (0.85 to 0.90) | 100% | 87.3% | 0.852 | 98% | 11.8% | 682 / 128 / 91 / 1390 |
 | sft-v2-checkpoint-75-t0.3-low | 0.857 (0.82 to 0.89) | 98% | 88.8% | 0.867 | 97% | 13.4% | 653 / 86 / 101 / 1394 |
 | sft-v4-checkpoint-180 | 0.855 (0.83 to 0.88) | 99% | 83.9% | 0.817 | 98% | 9.6% | 689 / 205 / 73 / 1300 |
+| qwen4-max | 0.839 (0.80 to 0.88) | 95% | 89.9% | 0.877 | 99% | 13.9% | 624 / 77 / 101 / 1372 |
 | dsC-c63-test | 0.818 (0.76 to 0.87) | 92% | 90.0% | 0.879 | 99% | 12.3% | 623 / 72 / 87 / 1319 |
 | deepseek-V41-Flash-1017 | 0.789 (0.75 to 0.83) | 95% | 83.3% | 0.785 | 98% | 17.0% | 599 / 113 / 123 / 1335 |
 | kimi-k3.1-pro | 0.776 (0.58 to 0.92) | 90% | 89.0% | 0.861 | 100% | 17.6% | 61 / 3 / 13 / 132 |
 | deepseek-V41-Flash-1017-detailed | 0.768 (0.71 to 0.82) | 90% | 86.4% | 0.830 | 98% | 14.9% | 569 / 97 / 100 / 1274 |
+| qwen4-35b-a3b | 0.742 (0.68 to 0.80) | 88% | 85.2% | 0.806 | 95% | 15.6% | 559 / 80 / 103 / 1292 |
 | inkling-2-small | 0.720 (0.67 to 0.78) | 87% | 86.9% | 0.843 | 83% | 15.4% | 567 / 97 / 103 / 1243 |
 | qwen3.8-27b | 0.707 (0.65 to 0.76) | 90% | 84.6% | 0.810 | 80% | 21.5% | 555 / 77 / 152 / 1288 |
 | sft-v2-checkpoint-75-recount | 0.649 (0.58 to 0.71) | 78% | 85.1% | 0.814 | 93% | 17.9% | 472 / 90 / 104 / 1114 |
@@ -70,6 +75,7 @@ Written by `Benchmarking/experiments.py` from the saved replies. Do not edit it 
 | base-test-t0.3-low-s1 | 0.429 (0.38 to 0.48) | 79% | 62.7% | 0.558 | 57% | 38.0% | 384 / 239 / 239 / 958 |
 | gpt-oss-20b-t0.3-low | 0.422 (0.36 to 0.48) | 73% | 65.7% | 0.570 | 58% | 33.2% | 362 / 183 / 180 / 895 |
 | base-test-t0.3-low-s2 | 0.415 (0.36 to 0.47) | 75% | 62.6% | 0.546 | 55% | 33.6% | 386 / 239 / 198 / 889 |
+| mistral-large-4-0 | 0.401 (0.32 to 0.49) | 48% | 86.8% | 0.836 | 92% | 19.7% | 281 / 29 / 69 / 666 |
 | base-test-t0.3-low-s0 | 0.389 (0.33 to 0.45) | 70% | 63.5% | 0.550 | 55% | 34.5% | 325 / 199 / 182 / 859 |
 | gpt-oss-20b-recount | 0.286 (0.23 to 0.34) | 54% | 62.7% | 0.560 | 50% | 36.5% | 267 / 138 / 155 / 613 |
 | gpt-oss-120b | 0.273 (0.21 to 0.34) | 44% | 70.4% | 0.649 | 54% | 32.3% | 214 / 112 / 102 / 549 |
@@ -92,10 +98,12 @@ Written by `Benchmarking/experiments.py` from the saved replies. Do not edit it 
 | sft-v6b-checkpoint-260 | 940 | 1,323 | none | 3,167 | 0 | not known |
 | sft-v2-checkpoint-75-t0.3-low | 1,001 | 1,364 | none | 3,101 | 0 | not known |
 | sft-v4-checkpoint-180 | 988 | 1,349 | none | 3,159 | 0 | not known |
+| qwen4-max | 3,836 | 10,039 | none | 6,485 | 0 | $3.475 |
 | dsC-c63-test | 8,450 | 18,504 | 1,008 | 11,624 | 0 | $1.572 |
 | deepseek-V41-Flash-1017 | 6,697 | 13,399 | none | 9,153 | 2 | $1.253 |
 | kimi-k3.1-pro | 1,488 | 3,482 | none | 3,994 | 0 | not known |
 | deepseek-V41-Flash-1017-detailed | 6,264 | 16,000 | 1,040 | 9,443 | 5 | $1.294 |
+| qwen4-35b-a3b | 6,684 | 16,000 | none | 9,399 | 7 | $0.363 |
 | inkling-2-small | 1,816 | 3,263 | none | 4,849 | 0 | $0.637 |
 | qwen3.8-27b | 5,856 | 10,725 | none | 9,092 | 0 | $2.987 |
 | sft-v2-checkpoint-75-recount | 1,069 | 3,193 | none | 3,212 | 0 | not known |
@@ -104,6 +112,7 @@ Written by `Benchmarking/experiments.py` from the saved replies. Do not edit it 
 | base-test-t0.3-low-s1 | 731 | 5,710 | none | 2,457 | 0 | not known |
 | gpt-oss-20b-t0.3-low | 748 | 3,846 | none | 2,470 | 0 | not known |
 | base-test-t0.3-low-s2 | 747 | 5,277 | none | 2,548 | 0 | not known |
+| mistral-large-4-0 | 13,080 | 15,999 | none | 14,907 | 49 | $3.502 |
 | base-test-t0.3-low-s0 | 622 | 2,609 | none | 2,202 | 0 | not known |
 | gpt-oss-20b-recount | 585 | 2,425 | none | 2,042 | 0 | not known |
 | gpt-oss-120b | 935 | 2,164 | none | 3,258 | 0 | $0.266 |
@@ -164,6 +173,7 @@ Written by `Benchmarking/experiments.py` from the saved replies. Do not edit it 
 | sft-v2-checkpoint-75-eval-t1-high | roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2/merged/checkpoint-75 | localhost:8000 | normal | high | 1.0 | 16000 | eval | 102 | `Benchmarking/sft-v2-checkpoint-75-eval-t1-high/` |
 | sft-v2-checkpoint-75-eval-t1-medium | roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2/merged/checkpoint-75 | localhost:8000 | normal | medium | 1.0 | 16000 | eval | 102 | `Benchmarking/sft-v2-checkpoint-75-eval-t1-medium/` |
 | sft-v2-checkpoint-75-s0.5-eval | roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2/merged/checkpoint-75-s0.5 | localhost:8000 | normal | low | 0.3 | 16000 | eval | 102 | `Benchmarking/sft-v2-checkpoint-75-s0.5-eval/` |
+| base-eval | charlie-halo/gpt-oss-20b-BF16 | localhost:8000 | normal | low | 0.3 | 16000 | eval | 102 | `Benchmarking/base-eval/` |
 | sft-v4-checkpoint-180-s0.5-eval | roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v4/merged/checkpoint-180-s0.5 | localhost:8000 | normal | low | 0.3 | 16000 | eval | 102 | `Benchmarking/sft-v4-checkpoint-180-s0.5-eval/` |
 | sft-v2-checkpoint-75-s0.25-eval | roger33303/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v2/merged/checkpoint-75-s0.25 | localhost:8000 | normal | low | 0.3 | 16000 | eval | 102 | `Benchmarking/sft-v2-checkpoint-75-s0.25-eval/` |
 
@@ -203,6 +213,7 @@ Written by `Benchmarking/experiments.py` from the saved replies. Do not edit it 
 | sft-v2-checkpoint-75-eval-t1-high | 0.703 (0.64 to 0.76) | 85% | 84.5% | 0.821 | 92% | 17.9% | 550 / 109 / 121 / 1160 |
 | sft-v2-checkpoint-75-eval-t1-medium | 0.688 (0.63 to 0.75) | 83% | 85.6% | 0.829 | 92% | 18.7% | 542 / 81 / 126 / 1193 |
 | sft-v2-checkpoint-75-s0.5-eval | 0.510 (0.44 to 0.57) | 74% | 70.4% | 0.672 | 91% | 29.9% | 406 / 198 / 173 / 935 |
+| base-eval | 0.423 (0.36 to 0.48) | 72% | 64.1% | 0.559 | 54% | 26.3% | 391 / 220 / 141 / 867 |
 | sft-v4-checkpoint-180-s0.5-eval | 0.062 (0.03 to 0.10) | 11% | 53.3% | 0.514 | 85% | 26.7% | 62 / 34 / 24 / 109 |
 | sft-v2-checkpoint-75-s0.25-eval | 0.000 (0.00 to 0.00) | 0% | none valid | none valid | none valid | none valid | none valid |
 
@@ -242,6 +253,7 @@ Written by `Benchmarking/experiments.py` from the saved replies. Do not edit it 
 | sft-v2-checkpoint-75-eval-t1-high | 1,067 | 1,507 | none | 3,258 | 0 | not known |
 | sft-v2-checkpoint-75-eval-t1-medium | 1,043 | 1,540 | none | 3,217 | 0 | not known |
 | sft-v2-checkpoint-75-s0.5-eval | 2,428 | 15,997 | none | 4,638 | 11 | not known |
+| base-eval | 540 | 2,733 | none | 2,277 | 0 | not known |
 | sft-v4-checkpoint-180-s0.5-eval | 10,735 | 15,997 | none | 11,999 | 69 | not known |
 | sft-v2-checkpoint-75-s0.25-eval | 14,068 | 15,997 | none | 15,356 | 97 | not known |
 
@@ -250,6 +262,41 @@ Written by `Benchmarking/experiments.py` from the saved replies. Do not edit it 
 | Run | Pass rate | Right for the right reason | Control fail rate | Reports judged | Failed calls |
 | --- | --- | --- | --- | --- | --- |
 | deepseek-V41-Flash-1017-eval | 93.4% | 70.5% | none | 94 | 1 |
+
+## Benchmarks: fresh cases
+
+### Settings
+
+| Run | Model | Host | Prompt | Effort | Temp. | Max tokens | Split | Cases | Files |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| sft-v5c-checkpoint-300-fresh-t0.3-low-s2 | charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c/merged/checkpoint-300 | localhost:8000 | normal | low | 0.3 | 16000 | fresh | 100 | `Benchmarking/sft-v5c-checkpoint-300-fresh-t0.3-low-s2/` |
+| sft-v5c-checkpoint-300-fresh-t0.3-low-s0 | charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c/merged/checkpoint-300 | localhost:8000 | normal | low | 0.3 | 16000 | fresh | 100 | `Benchmarking/sft-v5c-checkpoint-300-fresh-t0.3-low-s0/` |
+| sft-v5c-checkpoint-300-fresh-t0.3-low-s1 | charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c/merged/checkpoint-300 | localhost:8000 | normal | low | 0.3 | 16000 | fresh | 100 | `Benchmarking/sft-v5c-checkpoint-300-fresh-t0.3-low-s1/` |
+| base-fresh-t0.3-low-s1 | charlie-halo/gpt-oss-20b-BF16 | localhost:8000 | normal | low | 0.3 | 16000 | fresh | 100 | `Benchmarking/base-fresh-t0.3-low-s1/` |
+| base-fresh-t0.3-low-s0 | charlie-halo/gpt-oss-20b-BF16 | localhost:8000 | normal | low | 0.3 | 16000 | fresh | 100 | `Benchmarking/base-fresh-t0.3-low-s0/` |
+| base-fresh-t0.3-low-s2 | charlie-halo/gpt-oss-20b-BF16 | localhost:8000 | normal | low | 0.3 | 16000 | fresh | 100 | `Benchmarking/base-fresh-t0.3-low-s2/` |
+
+### Scores
+
+| Run | Score (95% CI) | Valid | Right statuses | Macro-F1 | Rules | False assurance | TP / FP / FN / TN |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| sft-v5c-checkpoint-300-fresh-t0.3-low-s2 | 0.866 (0.84 to 0.89) | 99% | 88.3% | 0.861 | 98% | 13.1% | 655 / 113 / 101 / 1367 |
+| sft-v5c-checkpoint-300-fresh-t0.3-low-s0 | 0.864 (0.83 to 0.89) | 99% | 89.2% | 0.867 | 97% | 13.9% | 649 / 87 / 107 / 1393 |
+| sft-v5c-checkpoint-300-fresh-t0.3-low-s1 | 0.858 (0.82 to 0.89) | 98% | 89.2% | 0.870 | 98% | 13.2% | 648 / 100 / 100 / 1366 |
+| base-fresh-t0.3-low-s1 | 0.465 (0.41 to 0.51) | 84% | 60.7% | 0.522 | 54% | 30.3% | 446 / 295 / 195 / 970 |
+| base-fresh-t0.3-low-s0 | 0.444 (0.39 to 0.49) | 80% | 62.0% | 0.537 | 53% | 30.6% | 400 / 278 / 176 / 939 |
+| base-fresh-t0.3-low-s2 | 0.438 (0.38 to 0.49) | 80% | 59.3% | 0.528 | 58% | 30.2% | 410 / 285 / 195 / 925 |
+
+### Tokens and cost
+
+| Run | Thinking, average | Thinking, longest | Short analysis, average | Total output, average | Cut off | Generation cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| sft-v5c-checkpoint-300-fresh-t0.3-low-s2 | 945 | 1,292 | none | 3,051 | 0 | not known |
+| sft-v5c-checkpoint-300-fresh-t0.3-low-s0 | 943 | 1,264 | none | 3,059 | 0 | not known |
+| sft-v5c-checkpoint-300-fresh-t0.3-low-s1 | 948 | 1,265 | none | 3,056 | 0 | not known |
+| base-fresh-t0.3-low-s1 | 683 | 3,742 | none | 2,451 | 0 | not known |
+| base-fresh-t0.3-low-s0 | 708 | 2,682 | none | 2,431 | 0 | not known |
+| base-fresh-t0.3-low-s2 | 699 | 3,956 | none | 2,419 | 0 | not known |
 
 ## Benchmarks: train cases
 
