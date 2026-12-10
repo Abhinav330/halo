@@ -2626,3 +2626,21 @@ User asked for a check of every competition rule and eligibility item, then "fix
   - SUBMISSION.md got the same two table rows and the sentence; every decimal in it is in the manifest, and the writeup number check passes.
   - This adds about 12.8 MB to the branch.
 - **Not done:** the writeup Space doesn't mention the fresh result yet.
+
+### 2026-12-10: Clean-clone training test, audit item 2 (user's order, step 4)
+
+- **Pushed:** `submission` c94aff83 to the public fork Abhinav330/halo (step 3) and to the private origin.
+- **Test:** HF job `6b1aa5ae` ran in public.ecr.aws/whitecircle/halo:hopper-1.3.0 on h200x2, with no HF token and no secrets.
+  - It ran `git clone --depth 1 -b submission https://github.com/Abhinav330/halo` (commit c94aff83), then the manifest's own `run.command` read from the cloned `submission.yaml`.
+  - The script is in the scratchpad: cleanclone/run.sh.
+- **Result:** 22 minutes of training, matching manifest `minutes: 22`.
+  - Early stopping stopped it at step 300 (3 evals without improvement).
+  - /tmp/charlie-sft has checkpoint-240 and checkpoint-300. 0 files changed in the clone.
+  - The best eval_loss is 0.6243 at checkpoint-240. The original v5c run had 0.6250, also at checkpoint-240, and also stopped at 300, so the run reproduces.
+  - With `load_best_model_at_end`, the trainer reloads checkpoint-240 into memory at the end. The submitted checkpoint-300 is on disk as its own folder.
+- **Gap found:** neither the manifest nor SUBMISSION.md says the submission is checkpoint-300 while the lowest eval_loss is at checkpoint-240. In the 6 Dec selection, checkpoint-300 won on the eval split and MMLU-val.
+- **Fix (user: "Ok add that"):** `notes` now explains why we submit checkpoint-300 and not the lowest-loss checkpoint-240.
+  - Early stopping and `load_best_model_at_end` reload checkpoint-240, but the checkpoint-300 folder is saved and submitted.
+  - Eval loss is next-token loss on mixed rows, not the task metric. Selection used the eval-split task score (0.875) and MMLU validation (0.847), never test scores.
+  - The clean-clone rerun reproduces it.
+  - SUBMISSION.md got a short version with no new numbers. The YAML, template and number checks pass.

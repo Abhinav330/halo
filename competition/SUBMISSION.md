@@ -22,7 +22,9 @@ Halo changes; everything is under `competition/`) on 2x H200, with eval-loss ear
 reports distilled from DeepSeek-V4.1-Flash and filtered against gold labels, legal rows answered by gpt-oss-20b and kept
 only when correct, and the base model's own general answers to keep its other skills.
 
-- Checkpoint: [charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c](https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c), checkpoint-300 (merged model in `merged/checkpoint-300`)
+- Checkpoint: [charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c](https://huggingface.co/charlie-halo/halo-gpt-oss-20b-eu-ai-act-gap-sft-lora-v5c), checkpoint-300 (merged model in `merged/checkpoint-300`). Training stops at step 300; its lowest eval loss is at
+  checkpoint-240, and the trainer reloads that one at the end, but we chose checkpoint-300 on the eval-split task score
+  and MMLU validation, which measure the task better than next-token loss (manifest `notes`).
 - Recipe `competition/Train/SFT/gptoss-20b-lora-h200-v5c.yaml`. Data: [charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v5](https://huggingface.co/datasets/charlie-halo/halo-eu-ai-act-gap-dataset-sft-mix-v5), built by `competition/Datasets/Dataset_G/v5.py`
 
 ## Result
